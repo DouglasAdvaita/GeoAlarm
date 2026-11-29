@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Asimov - Nacimiento del Universo</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:800px;margin:20px auto;padding:0 16px;line-height:1.6;color:#222}
+h1{font-size:1.4em}
+button{padding:12px 20px;font-size:1em;margin:6px;border-radius:8px;border:1px solid #ccc;background:#f5f5f5;cursor:pointer}
+.controls{position:sticky;top:0;background:#fff;padding:10px 0;border-bottom:1px solid #eee}
+p{margin:0.8em 0}
+</style>
+</head>
+<body>
+<h1>Isaac Asimov - Introduccion a la Ciencia: Nacimiento del Universo</h1>
+<div class="controls">
+<button onclick="play()">Reproducir</button>
+<button onclick="pause()">Pausa</button>
+<button onclick="stop()">Detener</button>
+<label>Velocidad: <input type="range" min="0.8" max="1.5" step="0.1" value="1" id="rate" oninput="rateVal.textContent=this.value"> <span id="rateVal">1</span></label>
+</div>
+<div id="text">
+<p>NACIMIENTO DEL UNIVERSO</p>
+<p>Los autores de mitos inventaron muchas y peregrinas fábulas relativas a la creación del Universo (tomando, por lo</p>
+<p>general, como centro, la Tierra, y calificando ligeramente lo demás como el «cielo» o el «firmamento»). La época de la</p>
+<p>Creación no suele situarse en tiempos muy remotos (si bien hemos de recordar que, para el hombre anterior a la Ilustración,</p>
+<p>un período de 1.000 años era más impresionante que uno de 1.000 millones de años para el hombre de hoy).</p>
+<p>Por supuesto que la historia de la creación con la que estamos más familiarizados es la que nos ofrecen los</p>
+<p>primeros capítulos del Génesis, pletóricos de belleza poética y de grandiosidad moral, teniendo en cuenta su origen.</p>
+<p>En repetidas ocasiones se ha intentado determinar la fecha de la Creación basándose en los datos de la Biblia (los</p>
+<p>reinados de los diversos reyes; el tiempo transcurrido desde el Éxodo hasta la construcción del templo de Salomón; la Edad</p>
+<p>de los Patriarcas, tanto antediluvianos como postdiluvianos). Según los judíos medievales eruditos, la Creación se</p>
+<p>remontaría al 3760 a. de J.C., y el calendario judío cuenta aún sus años a partir de esta fecha. En el 1658 de nuestra Era, el</p>
+<p>arzobispo James Ussher, de la Iglesia Anglicana, calculó que la fecha de la Creación había que situarla en el año 4004 a. de</p>
+<p>J.C., y precisamente a las 8 de la tarde del 22 de octubre de dicho año. De acuerdo con algunos teólogos de la Iglesia</p>
+<p>Ortodoxa Griega, la Creación se remontaría al año 5508 a. de J.C.</p>
+<p>Hasta el siglo XVIII, el mundo erudito aceptó la interpretación dada a la versión bíblica, según la cual, la Edad del</p>
+<p>Universo era, a lo sumo, de sólo 6 o 7 mil años. Este punto de vista recibió su primer y más importante golpe en 1785, al</p>
+<p>aparecer el libro Teoría de la Tierra, del naturalista escocés James Hutton. Éste partió de la proposición de que los lentos</p>
+<p>procesos naturales que actúan sobre la superficie de la Tierra (creación de montañas y su erosión, formación del curso de los</p>
+<p>ríos, etc.) habían actuado, aproximadamente, con la misma rapidez en todo el curso de la historia de la Tierra. Este</p>
+<p>«principio uniformista» implicaba que los procesos debían de haber actuado durante un período de tiempo</p>
+<p>extraordinariamente largo, para causar los fenómenos observados. Por tanto, la Tierra no debía de tener miles, sino muchos</p>
+<p>millones de años de existencia.</p>
+<p>Los puntos de vista de Hutton fueron desechados rápidamente. Pero el fermento actuó. En 1830, el geólogo</p>
+<p>británico Charles Lyell reafirmó los puntos de vista de Hutton y, en una obra en 3 volúmenes titulada Principios de</p>
+<p>Geología, presentó las pruebas con tal claridad y fuerza, que conquistó al mundo de los eruditos. La moderna ciencia de la</p>
+<p>Geología se inicia, pues, en este trabajo.</p>
+<p>Se intentó calcular la edad de la Tierra basándose en el principio uniformista. Por ejemplo, si se conoce la cantidad</p>
+<p>de sedimentos depositados cada año por la acción de las aguas (hoy se estima que es de unos 30 cm cada 880 años), puede</p>
+<p>calcularse la edad de un estrato de roca sedimentaria a partir de su espesor. Pronto resultó evidente que este planteamiento</p>
+<p>no permitiría determinar la edad de la Tierra con la exactitud necesaria, ya que los datos que pudieran obtenerse de las</p>
+<p>acumulaciones de los estratos de rocas quedaban falseados a causa de los procesos de la erosión, disgregación, cataclismos</p>
+<p>y otras fuerzas de la Naturaleza. Pese a ello, esta evidencia fragmentaria revelaba que la Tierra debía de tener, por lo menos,</p>
+<p>unos 500 millones de años.</p>
+<p>Otro procedimiento para medir la edad del Planeta consistió en valorar la velocidad de acumulación de la sal en los</p>
+<p>océanos, método que sugirió el astrónomo inglés Edmund Halley en 1715. Los ríos vierten constantemente sal en el mar. Y</p>
+<p>como quiera que la evaporación libera sólo agua, cada vez es mayor la concentración de sal. Suponiendo que el océano</p>
+<p>fuera, en sus comienzos, de agua dulce, el tiempo necesario para que los ríos vertieran en él su contenido en sal (de más del</p>
+<p>3 %) sería de mil millones de años aproximadamente.</p>
+<p>Este enorme período de tiempo concordaba con el supuesto por los biólogos, quienes, durante la última mitad del</p>
+<p>siglo XIX, intentaron seguir el curso del lento desarrollo de los organismos vivos, desde los seres unicelulares, hasta los</p>
+<p>animales superiores más complejos. Se necesitaron largos períodos de tiempo para que se produjera el desarrollo, y mil</p>
+<p>millones de años parecía ser un lapso suficiente.</p>
+<p>Sin embargo, hacia mediados del siglo XIX, consideraciones de índole astronómica complicaron de pronto las</p>
+<p>cosas. Por ejemplo, el principio de la «conservación de la energía» planteaba un interesante problema en lo referente al Sol,</p>
+<p>astro que había venido vertiendo en el curso de la historia registrada hasta el momento, colosales cantidades de energía. Si</p>
+<p>la Tierra era tan antigua, ¿de dónde había venido toda esta energía? No podía haber procedido de las fuentes usuales,</p>
+<p>familiares a la Humanidad. Si el Sol se había originado como un conglomerado sólido incandescente en una atmósfera de</p>
+<p>oxígeno, se habría reducido a ceniza (a la velocidad a que venía emitiendo la energía) en el curso de unos 2.500 años.</p>
+<p>El físico alemán Hermam Ludwig Ferdinand von Helmholtz, uno de los primeros en enunciar la ley de</p>
+<p>conservación de la energía, mostróse particularmente interesado en el problema del Sol. En 1854 señaló que si éste se fuera</p>
+<p>contrayendo, su masa experimentaría un incremento de energía al acercarse hacia el centro de gravedad, del mismo modo</p>
+<p>que aumenta la energía de una piedra cuando cae. Esta energía se transformaría en radiación. Helmholtz calculó que una</p>
+<p>concentración del Sol de sólo la diezmilésima parte de su radio, proporcionaría la energía emitida durante 2.000 años.</p>
+<p>El físico británico William Thomson (futuro Lord Kelvin) prosiguió sus estudios sobre el tema y, sobre esta base,</p>
+<p>llegó a la conclusión de que la Tierra no tendría más de 50 millones de años, pues a la velocidad con que el Sol había</p>
+<p>emitido su energía, debería de haberse contraído partiendo de un tamaño gigantesco, inicialmente tan grande como la órbita</p>
+<p>que describe la tierra en torno a él. (Esto significaba, por supuesto, que Venus debía de ser más joven que la Tierra, y</p>
+<p>Mercurio, aún más.) Lord Kelvin consideró que si la Tierra, en sus orígenes, había sido una masa fundida, el tiempo</p>
+<p>necesario para enfriarse hasta su temperatura actual sería de unos 20 millones de años, período que correspondía a la edad</p>
+<p>de nuestro Planeta.</p>
+<p>Hacia 1890, la batalla parecía entablada entre dos ejércitos invencibles. Los físicos habían demostrado —al</p>
+<p>parecer, de forma concluyente— que la Tierra no podía haber sido sólida durante más de unos pocos millones de años, en</p>
+<p>tanto que los geólogos y biólogos demostraban —de forma también concluyente— que tenía que haber sido sólida por lo</p>
+<p>menos durante unos mil millones de años.</p>
+<p>Luego surgió algo nuevo y totalmente inesperado, que destrozó las hipótesis de los físicos.</p>
+<p>En 1896, el descubrimiento de la radiactividad reveló claramente que el uranio y otras sustancias radiactivas de la</p>
+<p>Tierra liberaban grandes cantidades de energía, y que lo habían venido haciendo durante mucho tiempo. Este hallazgo</p>
+<p>invalidaba los cálculos de Kelvin, como señaló, en 1904, el físico británico, de origen neocelandés, Ernest Rutherford, en</p>
+<p>una conferencia, a la que asistió el propio Kelvin, ya anciano, y que se mostró en desacuerdo con dicha teoría.</p>
+<p>Carece de objeto intentar determinar cuánto tiempo ha necesitado la Tierra para enfriarse, si no se tiene en cuenta,</p>
+<p>al mismo tiempo, el hecho de que las sustancias radiactivas le aportan calor constantemente. Al intervenir este nuevo factor,</p>
+<p>se había de considerar que la Tierra podría haber precisado miles de millones de años, en lugar de millones, para enfriarse, a</p>
+<p>partir de una masa fundida, hasta la temperatura actual, Incluso sería posible que fuera aumentando con el tiempo la</p>
+<p>temperatura de la Tierra.</p>
+<p>La radiactividad aportaba la prueba más concluyente de la edad de la Tierra, ya que permitía a los geólogos y</p>
+<p>geoquímicos calcular directamente la edad de las rocas a partir de la cantidad de uranio y plomo que contenían. Gracias al</p>
+<p>«cronómetro» de la radiactividad, hoy sabemos que algunas de las rocas de la Tierra tienen, aproximadamente, 4.000</p>
+<p>millones de años, y hay muchas razones para creer que la antigüedad de la Tierra es aún algo mayor. En la actualidad se</p>
+<p>acepta como muy probable una edad, para el Planeta, de 4,7 mil millones de años. Algunas de las rocas traídas de la Luna</p>
+<p>por los astronautas americanos han resultado tener la misma edad.</p>
+<p>Y, ¿qué ocurre con el Sol? La radiactividad, junto con los descubrimientos relativos al núcleo atómico,</p>
+<p>introdujeron una nueva fuente de energía, mucho mayor que cualquier otra conocida antes. En 1930, el físico británico Sir</p>
+<p>Arthur Eddington introdujo una nueva forma de pensar al sugerir que la temperatura y la presión en el centro del Sol debían</p>
+<p>de ser extraordinariamente elevadas: la temperatura quizá fuera de unos 15 millones de grados. En tales condiciones, los</p>
+<p>núcleos de los átomos deberían experimentar reacciones tremendas, inconcebibles, por otra parte, en la suave moderación</p>
+<p>del ambiente terrestre. Se sabe que el Sol está constituido, sobre todo, por hidrógeno. Si se combinaran 4 núcleos (para</p>
+<p>formar un átomo de helio), se liberarían enormes cantidades de energía.</p>
+<p>Posteriormente (en 1938), el físico americano, de origen alemán, Hans Albrecht Bethe, elaboró las posibles vías</p>
+<p>por las que podría producirse esta combinación del hidrógeno para formar helio. Para ello existían dos procesos, contando</p>
+<p>siempre con las condiciones imperantes en el centro de estrellas similares al Sol. Uno implicaba la conversión directa del</p>
+<p>hidrógeno en helio; el otro involucraba un átomo de carbono como intermediario en el proceso. Cualquiera de las dos series</p>
+<p>de reacciones puede producirse en las estrellas; en nuestro propio Sol, el mecanismo dominante parece ser la conversión</p>
+<p>directa del hidrógeno. Cualquiera de estos procesos determina la conversión de la masa en energía. (Einstein, en su Teoría</p>
+<p>especial de la relatividad, había demostrado que la masa y la energía eran aspectos distintos de la misma cosa, y podían</p>
+<p>transformarse la una en la otra; además, demostró que podía liberarse una gran cantidad de energía mediante la conversión</p>
+<p>de una muy pequeña cantidad de masa. )</p>
+<p>La velocidad de radiación de energía por el Sol implica la desaparición de determinada masa solar a una velocidad</p>
+<p>de 4,2 millones de toneladas por segundo. A primera vista, esto parece una pérdida formidable; pero la masa total del Sol es</p>
+<p>de 2.200.000.000.000.000.000.000.000.000 toneladas, de tal modo que nuestro astro pierde, por segundo, sólo</p>
+<p>0,00000000000000000002 % de su masa. Suponiendo que la edad del Sol sea de 6 mil millones de años, tal como creen hoy</p>
+<p>los astrónomos, y que haya emitido energía a la velocidad actual durante todo este lapso de tiempo, habrá perdido sólo un</p>
+<p>1/40.000 de su masa. De ello se desprende fácilmente que el Sol puede seguir emitiendo aún energía, a su velocidad actual,</p>
+<p>durante unos cuantos miles de millones de años más.</p>
+<p>Por tanto, en 1940 parecía razonable calcular, para el Sistema Solar como conjunto, unos 6.000 millones de años.</p>
+<p>Con ello parecía resuelta la cuestión concerniente a la edad del Universo; pero los astrónomos aportaron hechos que</p>
+<p>sugerían lo contrario. En efecto, la edad asignada al Universo, globalmente considerado, resultaba demasiado corta en</p>
+<p>relación con la establecida para el Sistema Solar. El problema surgió al ser examinadas por los astrónomos las galaxias</p>
+<p>distantes y plantearse el fenómeno descubierto en 1842 por un físico austríaco llamado Christian Johann Doppler.</p>
+<p>El «efecto Doppler» es bien conocido. Suele ilustrarse con el ejemplo del silbido de una locomotora cuyo tono</p>
+<p>aumenta cuando se acerca a nosotros y, en cambio, disminuye al alejarse. Esta variación en el tono se debe, simplemente, al</p>
+<p>hecho de que el número de ondas sonoras por segundo que chocan contra el tímpano varía a causa del movimiento de su</p>
+<p>fuente de origen.</p>
+<p>Como sugirió su descubridor, el efecto Doppler se aplica tanto a las ondas luminosas como a las sonoras. Cuando</p>
+<p>alcanza el ojo la luz que procede de una fuente de origen en movimiento, se produce una variación en la frecuencia —es</p>
+<p>decir, en el color— si tal fuente se mueve a la suficiente velocidad. Por ejemplo, si la fuente luminosa se dirige hacia</p>
+<p>nosotros, nos llega mayor número de ondas de luz por segundo, y ésta se desplaza hacia el extremo violeta, de más elevada</p>
+<p>frecuencia, del espectro visible. Por otra parte, si se aleja la fuente de origen, llegan menos ondas por segundo, y la luz se</p>
+<p>desplaza hacia el extremo rojo, de baja frecuencia, del espectro.</p>
+<p>Los astrónomos habían estudiado durante mucho tiempo los espectros de las estrellas y estaban muy familiarizados</p>
+<p>con la imagen normal, secuencia de líneas brillantes sobre un fondo oscuro o de líneas negras sobre un fondo brillante, que</p>
+<p>revelaba la emisión o la absorción de luz por los átomos a ciertas longitudes de ondas o colores. Lograron calcular la</p>
+<p>velocidad de las estrellas que se acercaban o se alejaban de nosotros (es decir, la velocidad radial), al determinar el</p>
+<p>desplazamiento de las líneas espectrales usuales hacia el extremo violeta o rojo del espectro.</p>
+<p>5</p>
+<p>El físico francés Armand-Hippolyte-Louis Fizeau fue quien, en 1848, señaló que el efecto Doppler en la luz podía</p>
+<p>observarse mejor anotando la posición de las líneas espectrales. Por esta razón, el efecto Doppler se denomina «efecto</p>
+<p>Doppler-Fizeau» cuando se aplica a la luz.</p>
+<p>El efecto Doppler-Fizeau se ha empleado con distintas finalidades. En nuestro Sistema Solar se ha utilizado para</p>
+<p>demostrar de una nueva forma la rotación del Sol. Las líneas espectrales que se originan a partir de los bordes de la corona</p>
+<p>solar y se dirigen hacia nosotros, en el curso de su vibración, se desplazan hacia el violeta («desplazamiento violeta»). Las</p>
+<p>líneas del otro borde mostrarían un «desplazamiento hacia el rojo», ya que esta parte se alejaría de nosotros.</p>
+<p>En realidad, el movimiento de las manchas del Sol permite detectar y medir la rotación solar de forma más</p>
+<p>adecuada (rotación que tiene un período aproximado de 25 días con relación a las estrellas). Este efecto puede usarse</p>
+<p>también para determinar la rotación de objetos sin caracteres llamativos, tales como los anillos de Saturno.</p>
+<p>El efecto Doppler-Fizeau se emplea para observar objetos situados a cualquier distancia, siempre que éstos den un</p>
+<p>espectro que pueda ser estudiado. Por tanto, sus mejores resultados se han obtenido en relación con las estrellas.</p>
+<p>En 1868, el astrónomo británico Sir William Huggins midió la velocidad radial de Sirio y anunció que éste se</p>
+<p>movía alejándose de nosotros a 46 km/seg. (Aunque hoy disponemos de mejores datos, lo cierto es que se acercó mucho a la</p>
+<p>realidad en su primer intento.) Hacia 1890, el astrónomo americano James Edward Keeler, con ayuda de instrumentos</p>
+<p>perfeccionados, obtuvo resultados cuantitativos más fidedignos; por ejemplo, demostró que Arturo se acercaba a nosotros a</p>
+<p>la velocidad aproximada de 6 km/seg.</p>
+<p>El efecto podía utilizarse también para determinar la existencia de sistemas estelares cuyos detalles no pudieran</p>
+<p>detectarse con el telescopio. Por ejemplo, en 1782 un astrónomo inglés, John Goodricke (sordomudo que murió a los 22</p>
+<p>años de edad; en realidad un gran cerebro en un cuerpo trágicamente defectuoso), estudió la estrella Algol, cuyo brillo</p>
+<p>aumenta y disminuye regularmente. Para explicar este fenómeno, Goodricke emitió la hipótesis de que un compañero opaco</p>
+<p>giraba en tomo a Algol. De forma periódica, el enigmático compañero pasaba por delante de Algol, eclipsándolo y</p>
+<p>amortiguando la intensidad de su luz.</p>
+<p>Transcurrió un siglo antes de que esta plausible hipótesis fuera confirmada por otras pruebas. En 1889, el</p>
+<p>astrónomo alemán Hermann Carl Vogel demostró que las líneas del espectro de Algol se desplazaban alternativamente</p>
+<p>hacia el rojo y el violeta, siguiendo un comportamiento paralelo al aumento y disminución de su brillo. Las líneas</p>
+<p>retrocedían cuando se acercaba el invisible compañero, para acercarse cuando éste retrocedía. Algol era, pues, una «estrella</p>
+<p>binaria que se eclipsaba».</p>
+<p>En 1890, Vogel realizó un descubrimiento similar, de carácter más general. Comprobó que algunas estrellas</p>
+<p>efectuaban movimientos de avance y retroceso. Es decir, las líneas espectrales experimentaban un desplazamiento hacia el</p>
+<p>rojo y otro hacia el violeta, como si se duplicaran. Vogel interpretó este fenómeno como revelador de que la estrella</p>
+<p>constituía un sistema estelar binario, cuyos dos componentes (ambos brillantes) se eclipsaban mutuamente y se hallaban tan</p>
+<p>próximos entre sí, que aparecían como una sola estrella, aunque se observaran con los mejores telescopios. Tales estrellas</p>
+<p>son «binarias espectroscópicas».</p>
+<p>Pero no había que restringir la aplicación del efecto Doppler-Fizeau a las estrellas de nuestra Galaxia. Estos objetos</p>
+<p>podían estudiarse también más allá de la Vía Láctea. Así, en 1912, el astrónomo americano Vesto Melvin Slipher, al medir</p>
+<p>la velocidad radial de la galaxia de Andrómeda, descubrió que se movía en dirección a nosotros aproximadamente a la</p>
+<p>velocidad de 200 km/seg. Pero al examinar otras galaxias descubrió que la mayor parte de ellas se alejaban de nosotros.</p>
+<p>Hacia 1914, Slipher había obtenido datos sobre un total de 15 galaxias; de éstas, 13 se alejaban de nosotros, todas ellas a la</p>
+<p>notable velocidad de varios centenares de kilómetros por segundo.</p>
+<p>5 El efecto Doppler-Fizeau. Las líneas en el espectro se desplazan hacia el extremo violeta (a la izquierda),</p>
+<p>cuando la fuente de luz se aproxima. Al alejarse la fuente luminosa, las líneas espectrales se desplazan hacia el</p>
+<p>extremo rojo (derecha).</p>
+<p>Al proseguir la investigación en este sentido, la situación fue definiéndose cada vez más. Excepto algunas de las</p>
+<p>galaxias más próximas, todas las demás se alejaban de nosotros. Y a medida que mejoraron las técnicas y pudieron</p>
+<p>estudiarse galaxias más tenues y distantes de nosotros, se descubrió en ellas un progresivo desplazamiento hacia el rojo.</p>
+<p>En 1929, Hubble, astrónomo del Monte Wilson, sugirió que estas velocidades de alejamiento aumentaban en</p>
+<p>proporción directa a la distancia a que se hallaba la correspondiente galaxia. Si la galaxia A estaba dos veces más distante de</p>
+<p>nosotros que la B, la A se alejaba a una velocidad dos veces superior a la de la B. Esto se llama a veces «ley de Hubble».</p>
+<p>Esta ley fue confirmada por una serie de observaciones. Así, en 1929, Milton La Salle Humason, en el Monte</p>
+<p>Wilson, utilizó el telescopio de 100 pulgadas para obtener espectros de galaxias cada vez más tenues. Las más distantes que</p>
+<p>pudo observar se alejaban de nosotros a la velocidad de 40.000 km/seg. Cuando empezó a utilizarse el telescopio de 200</p>
+<p>pulgadas, pudieron estudiarse galaxias todavía más lejanas, y, así, hacia 1960 se detectaron ya cuerpos tan distantes, que sus</p>
+<p>velocidades de alejamiento llegaban a los 144.000 km/seg, o sea, la mitad de la velocidad de la luz.</p>
+<p>¿A qué se debía esto? Supongamos que tenemos un balón con pequeñas manchas pintadas en su superficie. Es</p>
+<p>evidente que si lo inflamos, las manchas se separarán. Si en una de las manchas hubiera un ser diminuto, éste, al inflar el</p>
+<p>balón, vería cómo todas las restantes manchas se alejaban de él, y cuanto más distantes estuvieran las manchas, tanto más</p>
+<p>rápidamente se alejarían. Y esto ocurría con independencia de la mancha sobre la cual se hallara el ser imaginario. El efecto</p>
+<p>sería el mismo.</p>
+<p>Las galaxias se comportan como si el Universo se inflara igual que nuestro balón. Los astrónomos aceptan hoy de</p>
+<p>manera general el hecho de esta expansión, y las «ecuaciones de campo» de Einstein en su Teoría general de la relatividad</p>
+<p>pueden construirse de forma que concuerden con la idea de un Universo en expansión.</p>
+<p>Pero esto plantea cuestiones de gran trascendencia. El Universo visible, ¿tiene un límite? Las galaxias más remotas</p>
+<p>que podemos ver (aproximadamente, distantes de nosotros unos 9 mil millones de años luz), se alejan de nuestro planeta a la</p>
+<p>mitad de la velocidad de la luz. Si se cumple la ley de Hubble, relativa al aumento de la velocidad de los cuerpos celestes a</p>
+<p>medida que se alejan de nosotros, ya a los 11 mil millones de años luz de la Tierra, las galaxias se alejarían a la velocidad de</p>
+<p>la luz; pero ésta es, según la teoría de Einstein, la máxima velocidad posible. ¿Significa esto que no hay galaxias visibles a</p>
+<p>mayor distancia?.</p>
+<p>Tenemos también la cuestión relativa a la edad. Si el Universo se viene expandiendo constantemente, es lógico</p>
+<p>suponer que en un pasado remoto sería más pequeño que ahora, y que en algún momento de ese pasado tuvo su origen como</p>
+<p>un núcleo de materia denso. Y aquí es donde radicaba el conflicto, hacia la década de los 40, sobre la edad del Universo.</p>
+<p>Según su velocidad de expansión y la distancia actual de las galaxias, parecía que el Universo no pueda tener más de 2 mil</p>
+<p>millones de años. Pero los geólogos, gracias a la radiactividad, sabían con certeza que la Tierra debía de tener, por lo menos,</p>
+<p>4 mil millones de años.</p>
+<p>Afortunadamente salvó la situación, en 1952, la revisión del módulo de referencia constituido por las cefeidas. Al</p>
+<p>doblar y, posiblemente, triplicar el tamaño del Universo, se duplicó o triplicó su edad, con lo cual concordaban la</p>
+<p>radiactividad de las rocas y el desplazamiento hacia el rojo; en tales condiciones, se podía suponer que tanto el Sistema</p>
+<p>Solar como las galaxias tenían de 5 a 6 mil millones de años.</p>
+<p>Hacia 1960, la situación volvió a hacerse algo confusa. El astrónomo británico Fred Hoyle, tras analizar la probable</p>
+<p>composición de las estrellas de las Poblaciones I y II, decidió que, de los dos procesos mediante los cuales las estrellas</p>
+<p>queman hidrógeno para formar helio, el más lento era precisamente el que predominaba. Basándose en esto, calculó que</p>
+<p>algunas estrellas debían de tener entre 10 y 15 mil millones de años. Posteriormente. el astrónomo americano Allen Sandage</p>
+<p>descubrió que las estrellas de la acumulación NGC 188 parecían tener, por lo menos, 24 mil millones de años, mientras que</p>
+<p>por su parte, el astrónomo suizo-americano Fritz Zwicky especuló sobre edades del orden del billón de años. Tales edades</p>
+<p>no entrarían en conflicto con la prueba sobre la antigüedad de la Tierra basada en la edad de las rocas, pues nuestro planeta,</p>
+<p>evidentemente, sería más joven que el Universo; pero si éste se había venido expandiendo a la velocidad actual durante 24</p>
+<p>mil millones de años o más, tal expansión sería, en realidad, superior a la calculada. Así, pues, los astrónomos se</p>
+<p>enfrentaban con un nuevo problema.</p>
+<p>Suponiendo que el Universo se expande y que las ecuaciones de campo de Einstein concuerdan con tal</p>
+<p>interpretación, surge, inexorablemente, la pregunta: ¿Por qué? La explicación más fácil, y casi inevitable, es la de que la</p>
+<p>expansión constituye el resultado de una explosión en sus comienzos. En 1927, el matemático belga Georges-Édouard</p>
+<p>Lamaître sugirió que toda la materia procedía, originalmente, de un enorme «huevo cósmico» que, al estallar, dio origen al</p>
+<p>Universo que conocemos. Los fragmentos de la esfera original formarían las galaxias, que se alejan, unas respecto a otras,</p>
+<p>en todas direcciones, todavía a consecuencia de la inimaginablemente poderosa explosión ocurrida hace muchos miles de</p>
+<p>millones de años.</p>
+<p>El físico ruso-americano George Gamov trabajó sobre esta idea. Sus cálculos lo llevaron a suponer que los diversos</p>
+<p>elementos que conocemos se formaron en la primera media hora después de la explosión. Durante los 250 millones de años</p>
+<p>que siguieron a la misma, la radiación predominó sobre la materia y, en consecuencia, la materia del Universo permaneció</p>
+<p>dispersa en forma de un gas tenue. Sin embargo, una vez alcanzado un punto crítico en la expansión, la materia predominó,</p>
+<p>al fin, empezó a condensarse y se perfilaron las galaxias. Gamov considera que la expansión seguirá probablemente hasta</p>
+<p>que todas las galaxias, excepto las de nuestro propio agregado local, se hayan alejado fuera del alcance de los instrumentos</p>
+<p>más poderosos. A partir de entonces nos hallaremos solos en el Universo.</p>
+<p>¿De dónde procede la materia que formó el «huevo cósmico»? Algunos astrónomos sugieren que el Universo se</p>
+<p>originó como un gas extraordinariamente tenue, que se fue contrayendo de manera gradual bajo la fuerza de la gravitación,</p>
+<p>hasta constituir una masa de gran densidad que, al fin, estalló. En otras palabras: hace una eternidad, inicióse en la forma de</p>
+<p>un vacío casi absoluto, para llegar, a través de una fase de contracción. a adquirir la forma de «huevo cósmico», estallar y,</p>
+<p>mediante una fase de expansión, volver hacia una eternidad de vacío casi absoluto. Vivimos en un período transitorio —un</p>
+<p>instante en la eternidad— de plenitud del Universo.</p>
+<p>Otros astrónomos, especialmente W. B. Bonnor, de Inglaterra, señalan que el Universo ha pasado por una</p>
+<p>interminable serie de ciclos de este tipo, cada uno de los cuales duraría, quizá, decenas de miles de millones de años; en</p>
+<p>otras palabras, tendríamos un «Universo oscilante».</p>
+<p>Tanto si el Universo se está simplemente expandiendo, o contrayéndose y expandiéndose, u oscilando, subsiste el</p>
+<p>concepto de «Universo en evolución».</p>
+<p>En 1948, los astrónomos británicos Hermann Bondi y Thomas Gold emitieron una teoría —divulgada luego por</p>
+<p>otro astrónomo británico, Fred Hoyle— que excluía la evolución. Su Universo se llama «Universo en estado estacionario» o</p>
+<p>«Universo en creación continua». En efecto, la teoría señala que las galaxias se alejan y que el Universo se expande.</p>
+<p>Cuando las galaxias más alejadas alcanzan la velocidad de la luz —de tal modo que ya no puede llegar hasta nosotros</p>
+<p>ninguna luz de ellas—, puede decirse que abandonan nuestro Universo. Sin embargo, mientras se separan de nuestro</p>
+<p>Universo las galaxias y grupos de la galaxias, se van formando sin cesar, entre las antiguas, nuevas galaxias. Por cada una</p>
+<p>que desaparece del Universo al haber superado el límite de la velocidad de la luz, aparecen otras entre nosotros. Por tanto, el</p>
+<p>Universo permanece en un estado constante, el espacio está ocupado siempre por la misma densidad de galaxias.</p>
+<p>Por supuesto que debe de existir una creación continua de nueva materia para remplazar a las galaxias que nos</p>
+<p>abandonan, aunque no se ha detectado tal extremo. Sin embargo, esto no es sorprendente. Para suministrar nueva materia</p>
+<p>destinada a constituir galaxias a la velocidad necesaria, se requiere sólo que se forme por año un átomo de hidrógeno en mil</p>
+<p>millones de litros de espacio. Esta creación se produce a una velocidad demasiado pequeña como para que puedan captarla</p>
+<p>los instrumentos de que disponemos actualmente.</p>
+<p>Si suponemos que la materia es creada de una forma incesante, aunque a velocidad muy baja, podemos</p>
+<p>preguntamos: «¿De dónde procede esta nueva materia?» ¿Qué ocurre con la ley de conservación de la masa-energía? Desde</p>
+<p>luego, la materia no puede elaborarse a partir de la nada. Hoyle supone que la energía para la creación de nueva materia</p>
+<p>puede ser inyectada a partir de la energía de la expansión. En otras palabras; el Universo puede expandirse a una velocidad</p>
+<p>algo inferior a la que se requeriría si no se formara materia, y la materia que se forma podría ser creada a expensas de la</p>
+<p>energía que se consume en la expansión.</p>
+<p>Se ha entablado una violenta polémica entre los patrocinadores de la teoría evolutiva y la del estado inmutable. El</p>
+<p>mejor procedimiento para elegir una u otra podría consistir en estudiar los remotos confines del Universo situados a miles</p>
+<p>de millones de años luz.</p>
+<p>Si fuera correcta la teoría del estado inmutable, el Universo sería uniforme por doquier, y su aspecto a miles de</p>
+<p>millones de años luz debería parecerse al que ofrece en nuestra vecindad. Por el contrario, con la idea evolutiva se podría</p>
+<p>ver ese Universo a miles de millones de años luz, con una luz cuya creación habría tenido lugar hace miles de millones de</p>
+<p>años. Esta luz se habría formado cuando el Universo era joven, y no mucho después del «gran estallido». Así, pues, lo que</p>
+<p>observáramos en este Universo joven debería diferir de cuanto vemos en nuestra vecindad, donde el Universo ha</p>
+<p>envejecido.</p>
+<p>Por desgracia, resulta muy difícil definir con claridad lo que vemos en las galaxias más distantes con ayuda del</p>
+<p>telescopio; en realidad era insuficiente la información acumulada hasta la década iniciada en 1960. Cuando, por fin, empezó</p>
+<p>a perfilarse lo evidente, se comprobó que —como veremos— se trataba más bien de radiación que de luz corriente.</p>
+</div>
+<script>
+const synth=window.speechSynthesis;
+let queue=[];
+let idx=0;
+function buildQueue(){
+  const ps=document.querySelectorAll('#text p');
+  queue=[];
+  ps.forEach(p=>{ if(p.textContent.trim()) queue.push(p.textContent.trim()); });
+  idx=0;
+}
+function play(){
+  if(synth.paused){ synth.resume(); return; }
+  if(synth.speaking) return;
+  buildQueue();
+  speakNext();
+}
+function speakNext(){
+  if(idx>=queue.length) return;
+  const u=new SpeechSynthesisUtterance(queue[idx]);
+  u.lang='es-ES';
+  u.rate=parseFloat(document.getElementById('rate').value);
+  u.onend=function(){ idx++; speakNext(); };
+  u.onerror=function(){ idx++; speakNext(); };
+  synth.speak(u);
+}
+function pause(){ if(synth.speaking) synth.pause(); }
+function stop(){ synth.cancel(); idx=0; }
+</script>
+</body>
+</html>
