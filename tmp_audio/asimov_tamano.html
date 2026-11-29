@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Asimov - Tamaño del Universo</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:800px;margin:20px auto;padding:0 16px;line-height:1.6;color:#222}
+h1{font-size:1.4em}
+button{padding:12px 20px;font-size:1em;margin:6px;border-radius:8px;border:1px solid #ccc;background:#f5f5f5;cursor:pointer}
+.controls{position:sticky;top:0;background:#fff;padding:10px 0;border-bottom:1px solid #eee}
+p{margin:0.8em 0}
+</style>
+</head>
+<body>
+<h1>Isaac Asimov - Introduccion a la Ciencia: Tamano del Universo</h1>
+<div class="controls">
+<button onclick="play()">Reproducir</button>
+<button onclick="pause()">Pausa</button>
+<button onclick="stop()">Detener</button>
+<label>Velocidad: <input type="range" min="0.8" max="1.5" step="0.1" value="1" id="rate" oninput="rateVal.textContent=this.value"> <span id="rateVal">1</span></label>
+</div>
+<div id="text">
+<p>TAMAÑO DEL UNIVERSO</p>
+<p>No existe ninguna indicación en el cielo que permita a un observador casual descubrir su particular lejanía. Los</p>
+<p>niños no tienen grandes dificultades para aceptar la fantasía de que «la vaca saltó por encima de la luna», o de que «saltó tan</p>
+<p>alto, que tocó el cielo». Los antiguos griegos, en su estadio mítico, no consideraban ridículo admitir que el cielo descansaba</p>
+<p>sobre los hombros de Atlas. Según esto, Atlas tendría que haber sido astronómicamente alto, aunque otro mito sugiere lo</p>
+<p>contrario. Atlas había sido reclutado por Hércules para que le ayudara a realizar el undécimo de sus doce famosos trabajos:</p>
+<p>ir en busca de las manzanas de oro (¿naranjas?) al Jardín de las Hespérides (¿«el lejano oeste» [España]?). Mientras Atlas</p>
+<p>realizaba la parte de su trabajo, marchando en busca de las manzanas. Hércules ascendió a la cumbre de una montaña y</p>
+<p>sostuvo el cielo. Aún suponiendo que Hércules fuese un ser de notables dimensiones, no era, sin embargo, un gigante. De</p>
+<p>esto se deduce que los antiguos griegos admitían con toda naturalidad la idea de que el cielo distaba sólo algunos metros de</p>
+<p>la cima de las montañas.</p>
+<p>Para empezar, no podemos ver como algo ilógica la suposición, en aquellos tiempos, de que el cielo era un toldo</p>
+<p>rígido en el que los brillantes cuerpos celestes estaban engarzados como diamantes. (Así, la Biblia se refiere al cielo como al</p>
+<p>«firmamento», voz que tiene la misma raíz latina que «firme».) Ya hacia el siglo VI a. de J.C., los astrónomos griegos se</p>
+<p>percataron de que debían de existir varios toldos, pues, mientras las estrellas «fijas» se movían alrededor de la Tierra como</p>
+<p>si formaran un solo cuerpo, sin modificar aparentemente sus posiciones relativas, esto no ocurría con el Sol, la Luna y los</p>
+<p>cinco brillantes objetos similares a las estrellas (Mercurio, Venus, Marte, Júpiter y Saturno), cada uno de los cuales</p>
+<p>describía una órbita distinta. Estos siete cuerpos fueron denominados planetas (voz tomada de una palabra griega que</p>
+<p>significa «errante»), y parecía evidente que no podían estar unidos a la bóveda estrellada.</p>
+<p>Los griegos supusieron que cada planeta estaba situado en una bóveda invisible propia, que dichas bóvedas se</p>
+<p>hallaban dispuestas concéntricamente, y que la más cercana pertenecía al planeta que se movía más rápidamente. El</p>
+<p>movimiento más rápido era el de la Luna, que recorría el firmamento en 29 días y medio aproximadamente. Más allá se</p>
+<p>encontraban, ordenadamente alineados (según suponían los griegos), Mercurio, Venus, el Sol, Marte, Júpiter y Saturno.</p>
+<p>2</p>
+<p>La primera medición científica de una distancia cósmica fue realizada, hacia el año 240 a. de J.C., por Erastóstenes</p>
+<p>de Cirene —director de la Biblioteca de Alejandría, por aquel entonces la institución científica más avanzada del mundo—,</p>
+<p>quien apreció el hecho de que el 21 de junio, cuando el Sol, al mediodía, se hallaba exactamente en su cenit en la ciudad de</p>
+<p>Siena (Egipto), no lo estaba también a la misma hora, en Alejandría, unos 750 km al norte de Siena. Erastóstenes concluyó</p>
+<p>que la explicación debía de residir en que la superficie de la Tierra, al ser redonda, estaba siempre más lejos del Sol en unos</p>
+<p>puntos que en otros. Tomando por base la longitud de la sombra de Alejandría, el mediodía en el solsticio, la ya avanzada</p>
+<p>Geometría pudo responder a la pregunta relativa a la magnitud en que la superficie de la Tierra se curvaba en el trayecto de</p>
+<p>los 750 km entre Siena y Alejandría. A partir de este valor pudo calcularse la circunferencia y el diámetro de la Tierra,</p>
+<p>suponiendo que ésta tenía una forma esférica, hecho que los astrónomos griegos de entonces aceptaban sin vacilación.</p>
+<p>Erastóstenes hizo los correspondientes cálculos (en unidades griegas) y, por lo que podemos juzgar, sus cifras</p>
+<p>fueron, aproximadamente, de 12.000 km para el diámetro y unos 40.000 para la circunferencia de la Tierra. Así, pues,</p>
+<p>aunque quizá por casualidad, el cálculo fue bastante correcto. Por desgracia, no prevaleció este valor para el tamaño de la</p>
+<p>Tierra. Aproximadamente 100 años a. de J.C., otro astrónomo griego, Posidonio de Apamea, repitió la experiencia de</p>
+<p>Erastóstenes, llegando a la muy distinta conclusión de que la Tierra tenía una circunferencia aproximada de 29.000 km.</p>
+<p>Este valor más pequeño fue el que aceptó Ptolomeo y, por tanto, el que se consideró válido durante los tiempos</p>
+<p>medievales. Colón aceptó también esta cifra y, así, creyó que un viaje de 3.000 millas hacia Occidente lo conduciría al Asia.</p>
+<p>Si hubiera conocido el tamaño real de la Tierra, tal vez no se habría aventurado. Finalmente, en 1521-1523, la flota de</p>
+<p>Magallanes —o, mejor dicho, el único barco que quedaba de ella— circunnavegó por primera vez la Tierra, lo cual permitió</p>
+<p>restablecer el valor correcto, calculado por Erastóstenes.</p>
+<p>Basándose en el diámetro de la Tierra, Hiparco de Nicea, aproximadamente 150 años a. de J.C., calculó la distancia</p>
+<p>Tierra-Luna. Utilizó un método sugerido un siglo antes por Aristarco de Samos, el más osado de los astrónomos griegos, los</p>
+<p>cuales habían supuesto ya que los eclipses lunares eran debidos a que la Tierra se interponía entre el Sol y la Luna. Aristarco</p>
+<p>descubrió que la curva de la sombra de la Tierra al cruzar por delante de la Luna indicaba los tamaños relativos de la Tierra</p>
+<p>y la Luna. A partir de esto, los métodos geométricos ofrecían una forma para calcular la distancia a que se hallaba la Luna,</p>
+<p>en función del diámetro de la Tierra. Hiparco, repitiendo este trabajo, calculó que la distancia de la Luna a la Tierra era 30</p>
+<p>veces el diámetro de ésta. Tomando la cifra de Erastóstenes, o sea, 12.000 km, para el diámetro de la Tierra, esto significa</p>
+<p>2 Erastóstenes midió el tamaño de la Tierra a partir de su curvatura. Al mediodía del 21 de junio, el sol se halla</p>
+<p>exactamente en su cenit en Siena, que se encuentra en el Trópico de Cáncer. Pero, en el mismo instante, los rayos</p>
+<p>solares caen sobre Alejandría, algo más al Norte, formando un ángulo de 7,5º con la vertical y, por lo tanto,</p>
+<p>determina la expansión de sombra. Erastóstenes efectuó sus cálculos al conocer la distancia entre las dos</p>
+<p>ciudades y la longitud de la sombra en Alejandría.</p>
+<p>que la Luna debía de hallarse a unos 384.000 km de la Tierra. Como vemos, este cálculo es también bastante correcto.</p>
+<p>Pero hallar la distancia que nos separa de la Luna fue todo cuanto pudo conseguir la Astronomía griega para</p>
+<p>resolver el problema de las dimensiones del Universo, por lo menos correctamente. Aristarco realizó también un heroico</p>
+<p>intento por determinar la distancia Tierra-Sol. El método geométrico que usó era absolutamente correcto en teoría, pero</p>
+<p>implicaba la medida de diferencias tan pequeñas en los ángulos que, sin el uso de los instrumentos modernos, resultó</p>
+<p>ineficaz para proporcionar un valor aceptable. Según esta medición, el Sol se hallaba unas 20 veces más alejado de nosotros</p>
+<p>que la Luna (cuando, en realidad, lo está unas 400 veces más). En lo tocante al tamaño del Sol, Aristarco dedujo —aunque</p>
+<p>sus cifras fueron también erróneas— que dicho tamaño debía de ser, por lo menos, unas 7 veces mayor que el de la Tierra,</p>
+<p>señalando a continuación que era ilógico suponer que el Sol, de tan grandes dimensiones, girase en tomo a nuestra pequeña</p>
+<p>Tierra, por lo cual decidió, al fin, que nuestro planeta giraba en tomo al Sol.</p>
+<p>Por desgracia, nadie aceptó sus ideas. Posteriores astrónomos, empezando por Hiparco y acabando por Claudio</p>
+<p>Ptolomeo, emitieron toda clase de hipótesis acerca de los movimientos celestes, basándose siempre en la noción de una</p>
+<p>Tierra inmóvil en el centro del Universo, con la Luna a 384.000 km de distancia y otros cuerpos situados más allá de ésta, a</p>
+<p>una distancia indeterminada. Este esquema se mantuvo hasta 1543, año en que Nicolás Copérnico publicó su libro, el cual</p>
+<p>volvió a dar vigencia al punto de vista de Aristarco y destronó para siempre a la Tierra de su posición como centro de</p>
+<p>Universo.</p>
+<p>El simple hecho de que el Sol estuviera situado en el centro del Sistema Solar no ayudaba, por sí solo, a determinar</p>
+<p>la distancia a que se hallaban los planetas. Copérnico adoptó el valor griego aplicado a la distancia Tierra-Luna. pero no</p>
+<p>tenía la menor idea acerca de la distancia que nos separa del Sol. En 1650, el astrónomo belga Godefroy Wendelin,</p>
+<p>repitiendo las observaciones de Aristarco con instrumentos más exactos, llegó a la conclusión de que el Sol no se</p>
+<p>encontraba a una distancia 20 veces superior a la de la Luna (lo cual equivaldría a unos 8 millones de kilómetros), sino 240</p>
+<p>veces más alejado (esto es, unos 97 millones de kilómetros). Este valor era aún demasiado pequeño, aunque a fin de</p>
+<p>cuentas, se aproximaba más al correcto que el anterior.</p>
+<p>Entretanto, en 1609, el astrónomo alemán Johannes Kepler abría el camino hacia las determinaciones exactas de las</p>
+<p>distancias con su descubrimiento de que las órbitas de los planetas eran elípticas, no circulares. Por vez primera era posible</p>
+<p>calcular con precisión órbitas planetarias y, además, trazar un mapa, a escala, del Sistema Solar. Es decir, podían</p>
+<p>representarse las distancias relativas y las formas de las órbitas de todos los cuerpos conocidos en el Sistema. Esto</p>
+<p>significaba que si podía determinarse la distancia, en kilómetros, entre dos cuerpos cualesquiera del Sistema, también</p>
+<p>podrían serlo las otras distancias. Por tanto, la distancia al Sol no precisaba ser calculada de forma directa, como habían</p>
+<p>intentado hacerlo Aristarco y Wendelin. Se podía conseguir mediante la determinación de la distancia de un cuerpo más</p>
+<p>próximo, como Marte o Venus, fuera del sistema Tierra-Luna.</p>
+<p>Un método que permite calcular las distancias cósmicas implica el uso del paralaje. Es fácil ilustrar lo que significa</p>
+<p>este término. Mantengamos un dedo a unos 8 cm de nuestros ojos, y observémoslo primero con el ojo izquierdo y luego con</p>
+<p>el derecho. Con el izquierdo lo veremos en una posición, y con el derecho, en otra. El dedo se habrá desplazado de su</p>
+<p>posición respecto al fondo y al ojo con que se mire, porque habremos modificado nuestro punto de vista. Y si se repite este</p>
+<p>procedimiento colocando el dedo algo más lejos, digamos con el brazo extendido. el dedo volverá a desplazarse sobre el</p>
+<p>fondo, aunque ahora no tanto. Así, la magnitud del desplazamiento puede aplicarse en cada caso para determinar la distancia</p>
+<p>dedo-ojo.</p>
+<p>Por supuesto que para un objeto colocado a 15 m, el desplazamiento en la posición, según se observe con un ojo u</p>
+<p>otro, empezará ya a ser demasiado pequeño como para poderlo medir; entonces necesitamos una «línea de referencia» más</p>
+<p>amplia que la distancia existente entre ambos ojos. Pero todo cuanto hemos de hacer para ampliar el cambio en el punto de</p>
+<p>vista es mirar el objeto desde un lugar determinado, luego mover éste unos 6 m hacia la derecha y volver a mirar el objeto.</p>
+<p>Entonces el paralaje será lo suficientemente grande como para poderse medir fácilmente y determinar la distancia. Los</p>
+<p>agrimensores recurren precisamente a este método para determinar la distancia a través de una corriente de agua o de un</p>
+<p>barranco.</p>
+<p>El mismo método puede utilizarse para medir la distancia Tierra-Luna, y aquí las estrellas desempeñan el papel de</p>
+<p>fondo. Vista desde un observatorio en California, por ejemplo, la Luna se hallará en una determinada posición respecto a las</p>
+<p>estrellas. Pero si la vemos en el mismo momento desde un observatorio en Inglaterra, ocupará una posición ligeramente</p>
+<p>distinta. Este cambio en la posición, así como la distancia conocida entre los dos observatorios —una línea recta a través de</p>
+<p>la Tierra— permite calcular los kilómetros que nos separan de la Luna. Por supuesto que podemos aumentar la línea base</p>
+<p>haciendo observaciones en puntos totalmente opuestos de la Tierra; en este caso, la longitud de la línea base es de unos</p>
+<p>12.000 km. El ángulo resultante de paralaje, dividido por 2, se denomina «paralaje egocéntrico».</p>
+<p>El desplazamiento en la posición de un cuerpo celeste se mide en grados o subunidades de grado, minutos o</p>
+<p>segundos. Un grado es la 1/360 parte del circulo celeste; cada grado se divide en 60 minutos de arco, y cada minuto, en 60</p>
+<p>segundos de arco. Por tanto, un minuto de arco es 1/(360 x 60) o 1/21.600 de la circunferencia celeste, mientras que un</p>
+<p>segundo de arco es 1/(21.600 x 60) o 1/1.296.000 de la misma circunferencia.</p>
+<p>Con ayuda de la Trigonometría, Claudio Ptolomeo fue capaz de medir la distancia que separa a la Tierra de la Luna</p>
+<p>a partir de su paralaje, y su resultado concuerda con el valor obtenido previamente por Hiparco. Dedujo que el paralaje</p>
+<p>geocéntrico de la Luna es de 57 minutos de arco (aproximadamente, 1 grado); el desplazamiento es casi igual al espesor de</p>
+<p>una moneda de 10 céntimos vista a la distancia de 1,5 m. Éste es fácil de medir, incluso a simple vista. Pero cuando medía</p>
+<p>el paralaje del Sol o de un planeta, los ángulos implicados eran demasiado pequeños. En tales circunstancias sólo podía</p>
+<p>llegarse a la conclusión de que los otros cuerpos celestes se hallaban situados mucho más lejos que la Luna. Pero nadie</p>
+<p>podía decir cuánto.</p>
+<p>Por sí sola, la Trigonometría no podía dar la respuesta, pese al gran impulso que le habían dado los árabes durante</p>
+<p>la Edad Media y los matemáticos europeos durante el siglo XVI. Pero la medición de ángulos de paralaje pequeños fue</p>
+<p>posible gracias a la invención del telescopio —que Galileo fue el primero en construir y que apuntó hacia el cielo en 1609,</p>
+<p>después de haber tenido noticias de la existencia de un tubo amplificador que había sido construido unos meses antes por un</p>
+<p>holandés fabricante de lentes.</p>
+<p>En 1673, el método del paralaje dejó de aplicarse exclusivamente a la Luna, cuando el astrónomo francés, de</p>
+<p>origen italiano, Jean-Dominique Cassini, obtuvo el paralaje de Marte. En el mismo momento en que determinaba la</p>
+<p>posición de este planeta respecto a las estrellas, el astrónomo francés Jean Richer, en la Guinea francesa, hacía idéntica</p>
+<p>observación. Combinando ambas informaciones, Cassini determinó el paralaje y calculó la escala del Sistema Solar. Así</p>
+<p>obtuvo un valor de 136 millones de kilómetros para la distancia del Sol a la Tierra, valor que, como vemos, era, en números</p>
+<p>redondos, un 7 % menor que el actualmente admitido.</p>
+<p>Desde entonces se han medido, con creciente exactitud, diversos paralajes en el Sistema Solar. En 1931 se elaboró</p>
+<p>un vasto proyecto internacional cuyo objeto era el de obtener el paralaje de un pequeño planetoide llamado Eros, que en</p>
+<p>aquel tiempo estaba más próximo a la Tierra que cualquier otro cuerpo celeste, salvo la Luna. En aquella ocasión, Eros</p>
+<p>mostraba un gran paralaje, que pudo ser medido con notable precisión, y, con ello, la escala del Sistema Solar se determinó</p>
+<p>con mayor exactitud de lo que lo había sido hasta entonces.</p>
+<p>Gracias a estos cálculos, y con ayuda de métodos más exactos aún que los del paralaje, hoy sabemos la distancia</p>
+<p>que hay del Sol a la Tierra, la cual es de 150.000.000 de kilómetros, distancia que varía más o menos, teniendo en cuenta</p>
+<p>que la órbita de la Tierra es elíptica.</p>
+<p>Esta distancia media se denomina «unidad astronómica» (U.A.), que se aplica también a otras distancias dentro del</p>
+<p>Sistema Solar. Por ejemplo, Saturno parece hallarse, por término medio, a unos 1.427 millones de kilómetros del sol, 6,15</p>
+<p>U.A. A medida que se descubrieron los planetas más lejanos —Urano, Neptuno y Plutón—, aumentaron sucesivamente los</p>
+<p>límites del Sistema Solar. El diámetro extremo de la órbita de Plutón es de 11.745 millones de kilómetros. o 120 U.A. y se</p>
+<p>conocen algunos cometas que se alejan a mayores distancias aún del Sol.</p>
+<p>Hacia 1830 se sabía ya que el Sistema Solar se extendía miles de millones de kilómetros en el espacio, aunque, por</p>
+<p>supuesto, éste no era el tamaño total del Universo. Quedaban aún las estrellas.</p>
+<p>Los astrónomos consideraban como un hecho cierto que las estrellas se hallaban diseminadas por el espacio, y que</p>
+<p>algunas estaban más próximas que otras, lo cual deducían del simple hecho de que algunas de ellas eran más brillantes que</p>
+<p>otras. Esto significaría que las estrellas más cercanas mostrarían cierto paralaje al ser comparadas con las más remotas. Sin</p>
+<p>embargo, no pudo obtenerse tal paralaje. Aún cuando los astrónomos utilizaron como línea de referencia el diámetro</p>
+<p>completo de la órbita terrestre alrededor del Sol (299 millones de kilómetros), observando las estrellas desde los extremos</p>
+<p>opuestos de dicha órbita a intervalos de medio año, no pudieron encontrar paralaje alguno. Como es natural, esto significaba</p>
+<p>que aún las estrellas más próximas se hallaban a enormes distancias. Cuando se fue descubriendo que los telescopios, pese a</p>
+<p>su progresiva perfección, no lograban mostrar ningún paralaje estelar, la distancia estimada de las estrellas tuvo que</p>
+<p>aumentarse cada vez más. El hecho de que fueran bien visibles, aún a las inmensas distancias a las que debían de hallarse,</p>
+<p>indicaba, obviamente, que debían de ser enormes esferas de llamas, similares a nuestro Sol.</p>
+<p>Pero los telescopios y otros instrumentos siguieron perfeccionándose. En 1830, el astrónomo alemán Friedrich</p>
+<p>Wilhelm Bessel empleó un aparato recientemente inventado, al que se dio el nombre de «heliómetro» («medidor del Sol»)</p>
+<p>por haber sido ideado para medir con gran precisión el diámetro del Sol. Por supuesto que podía utilizarse también para</p>
+<p>medir otras distancias en el firmamento, y Bessel lo empleó para calcular la distancia entre dos estrellas. Anotando cada mes</p>
+<p>los cambios producidos en esta distancia, logró finalmente medir el paralaje de una estrella. Eligió una pequeña de la</p>
+<p>constelación del Cisne, llamada 61 del Cisne, y la escogió porque mostraba, con los años, un desplazamiento inusitadamente</p>
+<p>grande en su posición, comparada con el fondo de las otras estrellas, lo cual podía significar sólo que se hallaba más cerca</p>
+<p>que las otras. (Este movimiento constante —aunque muy lento— a través del firmamento, llamado «movimiento propio»,</p>
+<p>no debe confundirse con el desplazamiento, hacIa delante y atrás, respecto al fondo, que indica el paralaje.) Bessel</p>
+<p>estableció las sucesivas posiciones de la 61 del Cisne contra las estrellas vecinas «fijas» (seguramente, mucho más</p>
+<p>distantes) y prosiguió sus observaciones durante más de un año. En 1838 informó que la 61 del Cisne tenía un paralaje de</p>
+<p>0,31 segundos de arco —¡el espesor de una moneda de 2 reales vista a una distancia de 16 km!—. Este paralaje, observado</p>
+<p>con el diámetro de la órbita de la Tierra como línea de base, significaba que la 61 del Cisne se hallaba alejada de nuestro</p>
+<p>planeta 103 billones de km (103.000.000.000.000). Es decir, 9.000 veces la anchura de nuestro Sistema Solar. Así,</p>
+<p>comparado con la distancia que nos separa incluso de las estrellas más próximas, nuestro Sistema Solar se empequeñece</p>
+<p>hasta reducirse a un punto insignificante en el espacio.</p>
+<p>Debido a que las distancias en billones de kilómetros son inadecuadas para trabajar con ellas, los astrónomos</p>
+<p>redujeron las cifras, expresando las distancias en términos de la velocidad de la luz (300.000 km/seg). En un año, la luz</p>
+<p>recorre más de 9 billones de kilómetros. Por tanto esta distancia se denomina «año luz». Expresada en esta unidad, la 61 del</p>
+<p>Cisne se hallaría, aproximadamente, a 11 años luz de distancia.</p>
+<p>Dos meses después del éxito de Bessel —¡margen tristemente corto para perder el honor de haber sido el</p>
+<p>primero!—, el astrónomo británico Thomas Henderson informó sobre la distancia que nos separa de la estrella Alfa de</p>
+<p>Centauro. Esta estrella, situada en los cielos del Sur y no visible desde los Estados Unidos ni desde Europa, es la tercera del</p>
+<p>firmamento por su brillo. Se puso de manifiesto que la Alfa de Centauro tenia un paralaje de 0,75 segundos de arco, o sea,</p>
+<p>más de dos veces el de la 61 del Cisne. Por tanto, Alfa de Centauro se hallaba mucho más cerca de nosotros. En realidad,</p>
+<p>dista sólo 4,3 años luz del Sistema Solar y es nuestro vecino estelar más próximo. Actualmente no es una estrella simple,</p>
+<p>sino un conjunto de tres.</p>
+<p>3</p>
+<p>En 1840, el astrónomo ruso, de origen alemán, Friedrich Wilhelm von Struve comunicó haber obtenido el paralaje</p>
+<p>de Vega, la cuarta estrella más brillante del firmamento. Su determinación fue, en parte, errónea, lo cual es totalmente</p>
+<p>comprensible dado que el paralaje de Vega es muy pequeño y se hallaba mucho más lejos (27 años luz).</p>
+<p>Hacia 1900 se había determinado ya la distancia de unas 70 estrellas por el método del paralaje (y, hacia 1950, de</p>
+<p>unas 6.000). Unos 100 años luz es, aproximadamente, el limite de la distancia que puede medirse con exactitud, incluso con</p>
+<p>los mejores instrumentos. Y, sin embargo, más allá existen aún incontables estrellas, a distancias increíblemente mayores.</p>
+<p>A simple vista podemos distinguir unas 6.000 estrellas. La invención del telescopio puso claramente de manifiesto</p>
+<p>que tal cantidad era sólo una visión fragmentaria del Universo. Cuando Galileo, en 1609, enfocó su telescopio hacia los</p>
+<p>cielos, no sólo descubrió nuevas estrellas antes invisibles, sino que, al observar la Vía Láctea, recibió una profunda</p>
+<p>impresión. A simple vista, la Vía Láctea es, sencillamente, una banda nebulosa de luz. El telescopio de Galileo reveló que</p>
+<p>esta banda nebulosa estaba formada por miríadas de estrellas, tan numerosas como los granos de polvo en el talco.</p>
+<p>El primer hombre que intentó sacar alguna conclusión lógica de este descubrimiento fue el astrónomo inglés, de</p>
+<p>origen alemán William Herschel. En 1785, Herschel sugirió que las estrellas se hallaban dispuestas de forma lenticular en el</p>
+<p>firmamento. Si contemplamos la Vía Láctea, vemos un enorme número de estrellas; pero cuando miramos el cielo en</p>
+<p>ángulos rectos a esta rueda, divisamos relativamente menor número de ellas. Herschel dedujo de ello que los cuerpos</p>
+<p>celestes formaban un sistema achatado, con el eje longitudinal en dirección a la Vía Láctea. Hoy sabemos que, dentro de</p>
+<p>ciertos limites, esta idea es correcta, y llamamos a nuestro sistema estelar Galaxia, otro término utilizado para designar la</p>
+<p>Vía Láctea (galaxia, en griego, significa «leche»).</p>
+<p>Herschel intentó valorar el tamaño de la Galaxia. Empezó por suponer que todas las estrellas tenían,</p>
+<p>aproximadamente, el mismo brillo intrínseco, por lo cual podría deducirse la distancia relativa de cada una a partir de su</p>
+<p>brillo. (De acuerdo con una ley bien conocida, la intensidad del brillo disminuye con el cuadrado de la distancia, de tal</p>
+<p>modo que si la estrella A tiene la novena parte del brillo de la estrella B, debe hallarse tres veces más lejos que la B.)</p>
+<p>El recuento de muestras de estrellas en diferentes puntos de la Vía Láctea permitió a Herschel estimar que debían</p>
+<p>de existir unos 100 millones de estrellas en toda la Galaxia. Y por los valores de su brillo decidió que el diámetro de la</p>
+<p>Galaxia era de unas 850 veces la distancia a la brillante estrella Sirio, mientras que su espesor correspondía a 155 veces</p>
+<p>aquella distancia.</p>
+<p>Hoy sabemos que la distancia que nos separa de Sirio es de 8,8 años luz, de tal modo que, según los cálculos de</p>
+<p>Herschel, la Galaxia tendría unos 7.500 años luz de diámetro y 1.300 años luz de espesor. Esto resultó ser demasiado</p>
+<p>conservador. Sin embargo, al igual que la medida superconservadora de Aristarco de la distancia que nos separa del Sol,</p>
+<p>supuso un paso dado en la dirección correcta. (Además, Herschel utilizó sus estadísticas para demostrar que el Sol se movía</p>
+<p>a una velocidad de 19 km/seg hacia la constelación de Hércules. Después de todo, el Sol se movía, pero no como habían</p>
+<p>supuesto los griegos.)</p>
+<p>3 Paralaje de una estrella, medido a partir de puntos opuestos en la órbita de la Tierra alrededor del Sol.</p>
+<p>A partir de 1906, el astrónomo holandés Jacobo Cornelio Kapteyn efectuó otro estudio de la Vía Láctea. Tenía a su</p>
+<p>disposición fotografías y conocía la verdadera distancia de las estrellas más próximas, de modo que podía hacer un cálculo</p>
+<p>más exacto que Herschel. Kapteyn decidió que las dimensiones de la Galaxia eran de 2.000 años luz por 6.000. Así, el</p>
+<p>modelo de Kapteyn de la Galaxia era 4 veces más ancho y 5 veces más denso que el de Herschel. Sin embargo, aún</p>
+<p>resultaba demasiado conservador.</p>
+<p>En resumen, hacia 1900 la situación respecto a las distancias estelares era la misma que, respecto a las planetarias,</p>
+<p>en 1700. En este último año se sabía ya la distancia que nos separa de la Luna, pero sólo podían sospecharse las distancias</p>
+<p>hasta los planetas más lejanos. En 1900 se conocía la distancia de las estrellas más próximas, pero sólo podía conjeturarse la</p>
+<p>que existía hasta las estrellas más remotas.</p>
+<p>El siguiente paso importante hacia delante fue el descubrimiento de un nuevo patrón de medida —ciertas estrellas</p>
+<p>variables cuyo brillo oscilaba—. Esta parte de la Historia empieza con una estrella, muy brillante, llamada Delta de Cefeo,</p>
+<p>en la constelación de Cefeo. Un detenido estudio reveló que el brillo de dicha estrella variaba en forma cíclica: se iniciaba</p>
+<p>con una fase de menor brillo, el cual se duplicaba rápidamente, para atenuarse luego de nuevo lentamente, hasta llegar a su</p>
+<p>punto menor. Esto ocurría una y otra vez con gran regularidad. Los astrónomos descubrieron luego otra serie de estrellas en</p>
+<p>las que se observaba el mismo brillo cíclico, por lo cual, en honor de la Delta de Cefeo, fueron bautizadas con el nombre de</p>
+<p>«cefeidas variables» o, simplemente, «cefeidas».</p>
+<p>Los períodos de las cefeidas —o sea, los intervalos de tiempo transcurridos entre los momentos de menor brillo—</p>
+<p>oscilan entre menos de un día y unos dos meses como máximo. Las más cercanas a nuestro Sol parecen tener un período de</p>
+<p>una semana aproximadamente. El período de la Delta de Cefeo es de 5,3 días, mientras que el de la cefeida más próxima</p>
+<p>(nada menos que la Estrella Polar) es de 4 días. Sin embargo, la Estrella Polar varía sólo muy ligeramente en su</p>
+<p>luminosidad; no lo hace con la suficiente intensidad como para que pueda apreciarse a simple vista.</p>
+<p>La importancia de las cefeidas para los astrónomos radica en su brillo, punto éste que requiere cierta digresión.</p>
+<p>Desde Hiparco, el mayor o menor brillo de las estrellas se llama «magnitud». Cuanto más brillante es un astro,</p>
+<p>menor es su magnitud. Se dice que las 20 estrellas más brillantes son de «primera magnitud». Otras menos brillantes son de</p>
+<p>«segunda magnitud». Siguen luego las de tercera, cuarta y quinta magnitud, hasta llegar a las de menor brillo, que apenas</p>
+<p>son visibles, y que se llaman de «sexta magnitud».</p>
+<p>En tiempos modernos —en 1856, para ser exactos—, la noción de Hiparco fue cuantificada por el astrónomo inglés</p>
+<p>Norman Robert Pogson, el cual demostró que la estrella media de primera magnitud era, aproximadamente, unas 100 veces</p>
+<p>más brillante que la estrella media de sexta magnitud. Si se considera este intervalo de 5 magnitudes como un coeficiente de</p>
+<p>la centésima parte de brillo, el coeficiente para una magnitud sería de 2,512. Una estrella de magnitud 4 es de 2,512 veces</p>
+<p>más brillante que una de magnitud 5, y 2,512 x 2,512, o sea, aproximadamente 6,3 veces más brillante que una estrella de</p>
+<p>sexta magnitud.</p>
+<p>Entre las estrellas, la 61 del Cisne tiene escaso brillo, y su magnitud es de 5,0 (los métodos astronómicos modernos</p>
+<p>permiten fijar las magnitudes hasta la décima e incluso hasta la centésima en algunos casos). Capella es una estrella</p>
+<p>brillante, de magnitud 0,9; Alta de Centauro, más brillante, tiene una magnitud de 0,1. Los brillos todavía mayores se</p>
+<p>llaman de magnitud 0, e incluso se recurre a los números negativos para representar brillos extremos. Por ejemplo, Sirio, la</p>
+<p>estrella más brillante del cielo, tiene una magnitud de -1,6. La del planeta Venus es de -6; la de la Luna llena, de -12; la del</p>
+<p>Sol, de -26.</p>
+<p>Éstas son las «magnitudes aparentes» de las estrellas, tal como las vemos —no sus luminosidades absolutas,</p>
+<p>independientes de la distancia—. Pero si conocemos la distancia de una estrella y su magnitud aparente, podemos calcular</p>
+<p>su verdadera luminosidad. Los astrónomos basaron la escala de las «magnitudes absolutas» en el brillo a una distancia tipo,</p>
+<p>que ha sido establecido en 10 «parsecs», o 32,6 años luz. (El «parsec» es la distancia a la que una estrella mostraría un</p>
+<p>paralaje de menos de 1 segundo de arco; corresponde a algo más de 28 billones de kilómetros, o 3,26 años luz.)</p>
+<p>Aunque el brillo de Capella es menor que el de la Alfa de Centauro y Sirio, en realidad es un emisor mucho más</p>
+<p>poderoso de luz que cualquiera de ellas. Simplemente ocurre que está situada mucho más lejos. Si todas ellas estuvieran a la</p>
+<p>distancia tipo, Capella sería la más brillante de las tres. En efecto, ésta tiene una magnitud absoluta de –0,1; Sirio, de 1,3, y</p>
+<p>Alfa de Centauro, de 4,8. Nuestro Sol es tan brillante como la Alfa de Centauro, con una magnitud absoluta de 4,86. Es una</p>
+<p>estrella corriente de tamaño mediano.</p>
+<p>Pero volvamos a las cefeidas. En 1912, Miss Henrietta Leavitt, astrónomo del Observatorio de Harvard, estudió la</p>
+<p>más pequeña de las Nubes de Magallanes —dos inmensos sistemas estelares del hemisferio Sur, llamadas así en honor de</p>
+<p>Fernando de Magallanes, que fue el primero en observarlas durante su viaje alrededor del mundo—. Entre las estrellas de la</p>
+<p>Nube de Magallanes Menor, Miss Leavitt detectó un total de 25 cefeidas. Registró el período de variación de cada una y,</p>
+<p>con gran sorpresa, comprobó que cuanto mayor era el período, más brillante era la estrella.</p>
+<p>Esto no se observaba en las cefeidas variables más próximas a nosotros. ¿Por qué ocurría en la Nube de Magallanes</p>
+<p>Menor? En nuestras cercanías conocemos sólo las magnitudes aparentes de las cefeidas, pero no sabemos las distancias a</p>
+<p>que se hallan ni su brillo absoluto, y, por tanto, no disponemos de una escala para relacionar el período de una estrella con</p>
+<p>su brillo. Pero en la Nube de Magallanes Menor ocurre como si todas las estrellas estuvieran aproximadamente a la misma</p>
+<p>distancia de nosotros, debido a que la propia nebulosa se halla muy distante. Esto puede compararse con el caso de una</p>
+<p>persona que, en Nueva York, intentara calcular su distancia respecto a cada una de las personas que se hallan en Chicago;</p>
+<p>llegaría a la conclusión de que todos los habitantes de Chicago se hallan, aproximadamente, a la misma distancia de él, pues</p>
+<p>¿qué importancia puede tener una diferencia de unos cuantos kilómetros en una distancia total de millares? De manera</p>
+<p>semejante, una estrella observada en el extremo más lejano de la nebulosa, no se halla significativamente más lejos de</p>
+<p>nosotros que otra vista en el extremo más próximo.</p>
+<p>Podríamos tomar la magnitud aparente de todas las estrellas de la Nube de Magallanes Menor que se hallan</p>
+<p>aproximadamente a la misma distancia de nosotros, como una medida de su magnitud absoluta comparativa. Así, Miss</p>
+<p>Leavitt pudo considerar verdadera la relación que había apreciado, o sea, que el período de las cefeidas variables aumentaba</p>
+<p>progresivamente al hacerlo su magnitud absoluta. De esta manera logró establecer una «curva de período-luminosidad»,</p>
+<p>gráfica que mostraba el período que debía tener una cefeida de cualquier magnitud absoluta y, a la inversa, qué magnitud</p>
+<p>absoluta debía tener una cefeida de un período dado.</p>
+<p>Si las cefeidas se comportaban en cualquier lugar del Universo como lo hacían en la Nube de Magallanes Menor</p>
+<p>(suposición razonable), los astrónomos podrían disponer de una escala relativa para medir las distancias, siempre que las</p>
+<p>cefeidas pudieran ser detectadas con los telescopios más potentes. Si se descubrían dos cefeidas que tuvieran idénticos</p>
+<p>períodos, podría suponerse que ambas tenían la misma magnitud absoluta. Si la cefeida A se mostraba 4 veces más brillante</p>
+<p>que la B, esto significaría que esta última se hallaba dos veces más lejos de nosotros. De este modo podrían señalarse, sobre</p>
+<p>un mapa a escala, las distancias relativas de todas las cefeidas observables. Ahora bien, si pudiera determinarse la distancia</p>
+<p>real de una tan sólo de las cefeidas, podrían calcularse las distancias de todas las restantes.</p>
+<p>Por desgracia, incluso la cefeida más próxima, la Estrella Polar, dista de nosotros cientos de años luz, es decir, se</p>
+<p>encuentra a una distancia demasiado grande como para ser medida por paralaje. Pero los astrónomos han utilizado también</p>
+<p>métodos menos directos. Un dato de bastante utilidad era el movimiento propio: por término medio, cuanto más lejos de</p>
+<p>nosotros está una estrella, tanto menor es su movimiento propio. (Recuérdese que Bessel indicó que la 61 del Cisne se</p>
+<p>hallaba relativamente cercana, debido a su considerable movimiento propio.) Se recurrió a una serie de métodos para</p>
+<p>determinar los movimientos propios de grupos de estrellas y se aplicaron métodos estadísticos. El procedimiento era</p>
+<p>complicado, pero los resultados proporcionaron las distancias aproximadas de diversos grupos de estrellas que contenían</p>
+<p>cefeidas. A partir de las distancias y magnitudes aparentes de estas cefeidas, se determinaron sus magnitudes absolutas, y</p>
+<p>éstas pudieron compararse con los períodos.</p>
+<p>En 1913, el astrónomo danés Ejnar Hertzsprung comprobó que una cefeida de magnitud absoluta -2.3 tenía un</p>
+<p>periodo de 6.6 días. A partir de este dato, y utilizando la curva de luminosidad-período de Miss Leavitt, pudo determinarse</p>
+<p>la magnitud absoluta de cualquier cefeida. (Incidentalmente se puso de manifiesto que las cefeidas solían ser estrellas</p>
+<p>grandes, brillantes, mucho más luminosas que nuestro Sol, Las variaciones en su brillo probablemente eran el resultado de</p>
+<p>su titileo. En efecto, las estrellas parecían expansionarse y contraerse de una manera incesante, como si estuvieran</p>
+<p>inspirando y espirando poderosamente. )</p>
+<p>Pocos años más tarde, el astrónomo americano Harlow Shapley repitió el trabajo y llegó a la conclusión de que una</p>
+<p>cefeida de magnitud absoluta -2.3 tenía un período de 5.96 días. Los valores concordaban lo suficiente como para permitir</p>
+<p>que los astrónomos siguieran adelante. Ya tenían su patrón de medida.</p>
+<p>En 1918, Shapley empezó a observar las cefeidas de nuestra Galaxia, al objeto de determinar con su nuevo método</p>
+<p>el tamaño de ésta. Concentró su atención en las cefeidas descubiertas en los grupos de estrellas llamados «cúmulos</p>
+<p>globulares», agregados esféricos, muy densos, de decenas de miles a decenas de millones de estrellas, con diámetros del</p>
+<p>orden de los 100 años luz.</p>
+<p>Estos agregados —cuya naturaleza descubrió por vez primera Herschel un siglo antes— presentaban un medio</p>
+<p>ambiente astronómico distinto por completo del que existía en nuestra vecindad en el espacio. En el centro de los cúmulos</p>
+<p>más grandes, las estrellas se hallaban apretadamente dispuestas, con una densidad de 500/10 parsecs, a diferencia de la</p>
+<p>densidad observada en nuestra vecindad, que es de 1/10 parsecs. En tales condiciones, la luz de las estrellas representa una</p>
+<p>intensidad luminosa mucho mayor que la luz de la Luna sobre la Tierra, y, así, un planeta situado en el centro de un cúmulo</p>
+<p>de este tipo no conocería la noche.</p>
+<p>Hay aproximadamente un centenar de cúmulos globulares conocidos en nuestra galaxia, y tal vez haya otros tantos</p>
+<p>que aún no han sido detectados. Shapley calculó la distancia a que se hallaban de nosotros los diversos cúmulos globulares,</p>
+<p>y sus resultados fueron de 20.000 a 200.000 años luz. (El cúmulo más cercano, al igual que la estrella más próxima, se halla</p>
+<p>en la constelación de Centauro. Es observable a simple vista como un objeto similar a una estrella, el Omega de Centauro.</p>
+<p>El más distante, el NGC 2419, se halla tan lejos de nosotros que apenas puede considerarse como un miembro de la</p>
+<p>Galaxia.)</p>
+<p>Shapley observó que los cúmulos estaban distribuidos en el interior de una gran esfera, que el plano de la Vía</p>
+<p>Láctea cortaba por la mitad; rodeaban una porción del cuerpo principal de la Galaxia, formando un halo. Shapley llegó a la</p>
+<p>suposición natural de que rodeaban el centro de la Galaxia. Sus cálculos situaron el punto central de este halo de agregados</p>
+<p>globulares en el seno de la Vía Láctea, hacia la constelación de Sagitario, y a unos 50.000 años luz de nosotros. Esto</p>
+<p>significaba que nuestro Sistema Solar, en vez de hallarse en el centro de la Galaxia, como habían supuesto Herschel y</p>
+<p>Kapteyn, estaba situado a considerable distancia de éste, en uno de sus márgenes.</p>
+<p>El modelo de Shapley imaginaba la Galaxia como una lente gigantesca de unos 300.000 años luz de diámetro. Esta</p>
+<p>vez se había valorado en exceso su tamaño, como se demostró poco después con otro método de medida.</p>
+<p>Partiendo del hecho de que la Galaxia tiene una forma lenticular, los astrónomos —desde William Herschel en</p>
+<p>adelante— supusieron que giraba en el espacio. En 1926, el astrónomo holandés Jan Oort intentó medir esta rotación. Ya</p>
+<p>que la Galaxia no es un objeto sólido, sino que está compuesto por numerosas estrellas individuales, no es de esperar que</p>
+<p>gire como lo haría una rueda. Por el contrario, las estrellas cercanas al centro gravitatorio del disco girarán en torno a él con</p>
+<p>mayor rapidez que las que estén más alejadas (al igual que los planetas más próximos al Sol describen unas órbitas más</p>
+<p>rápidas). Esto significaría que las estrellas situadas hacia el centro de la Galaxia (es decir, en dirección a Sagitario) girarían</p>
+<p>por delante de nuestro Sol, mientras que las más alejadas del centro (En dirección a la constelación de Géminis) se situarían</p>
+<p>detrás de nosotros en su movimiento giratorio. Y cuanto más alejada estuviera una estrella de nosotros, mayor sería esta</p>
+<p>diferencia de velocidad.</p>
+<p>Basándose en estas suposiciones fue posible calcular la velocidad de rotación, alrededor del centro galáctico, a</p>
+<p>partir de los movimientos relativos de las estrellas. Se puso de manifiesto que el Sol y las estrellas próximas viajan a unos</p>
+<p>225 km por segundo respecto al centro de la Galaxia y llevan a cabo una revolución completa en torno a dicho centro en</p>
+<p>unos 200 millones de años. (El Sol describe una órbita casi circular, mientras que algunas estrellas, tales como Arturo, lo</p>
+<p>hacen más bien de forma elíptica. El hecho que las diversas estrellas no describan órbitas perfectamente paralelas, explica el</p>
+<p>desplazamiento relativo del Sol hacia la constelación de Hércules.)</p>
+<p>Una vez obtenido un valor para la velocidad de rotación, los astrónomos estuvieron en condiciones de calcular la</p>
+<p>intensidad del campo gravitatorio del centro de la Galaxia, y, por tanto, su masa. El centro de la Galaxia (que encierra la</p>
+<p>mayor parte de la masa de ésta) resultó tener una masa 100 mil millones de veces mayor que nuestro Sol. Ya que éste es una</p>
+<p>estrella de masa media, nuestra Galaxia contendría, por tanto, unos 100 a 200 mil millones de estrellas (o sea, más de 2.000</p>
+<p>veces el valor calculado por Herschel).</p>
+<p>También era posible, a partir de la curvatura de las órbitas de las estrellas en movimiento rotatorio, situar la</p>
+<p>posición del centro en torno al cual giran. De este modo se ha confirmado que el centro de la Galaxia está localizado en</p>
+<p>dirección a Sagitario, tal como comprobó Shapley, pero sólo a 27.000 años luz de nosotros, y el diámetro total de la Galaxia</p>
+<p>resulta ser de 100.000 años luz, en vez de los 300.000 calculados por dicho astrónomo. En este nuevo modelo, que ahora se</p>
+<p>considera como correcto, el espesor del disco es de unos 2.000 años luz en el centro, espesor que se reduce notablemente en</p>
+<p>los márgenes: a nivel de nuestro Sol, que está situado a los dos tercios de la distancia hasta el margen extremo, el espesor</p>
+<p>del disco aparece, aproximadamente, como de 3.000 años luz. Pero esto sólo pueden ser cifras aproximadas, debido a que la</p>
+<p>Galaxia no tiene límites claramente definidos.</p>
+<p>Si el Sol está situado tan cerca del borde de la Galaxia, ¿por qué la Vía Láctea no nos parece mucho más brillante</p>
+<p>en su parte central que en la dirección opuesta, hacia los bordes? Mirando hacia Sagitario, es decir, observando el cuerpo</p>
+<p>principal de la Galaxia, contemplamos unos 100 mil millones de estrellas, en tanto que en el margen se encuentran sólo</p>
+<p>unos cuantos millones de ellas, ampliamente distribuidas. Sin embargo, en cualquiera de ambas direcciones, la Vía Láctea</p>
+<p>parece tener casi el mismo brillo. La respuesta a esta contradicción parece estar en el hecho de que inmensas nubes de polvo</p>
+<p>nos ocultan gran parte del centro de la Galaxia. Aproximadamente la mitad de la masa de los márgenes puede estar</p>
+<p>compuesta por tales nubes de polvo y gas. Quizá no veamos más de la 1/10.000 parte, como máximo, de la luz del centro de</p>
+<p>la Galaxia.</p>
+<p>Esto explica por qué Herschel y otros, entre los primeros astrónomos que la estudiaron, cayeron en el error de</p>
+<p>considerar que nuestro Sistema Solar se hallaba en el centro de la Galaxia, y parece explicar también por qué Shapley</p>
+<p>sobrevaloró inicialmente su tamaño. Algunos de los agregados que estudió estaban oscurecidos por el polvo interpuesto</p>
+<p>entre ellos y el observador, por lo cual las cefeidas contenidas en los agregados aparecían amortiguadas y, en consecuencia,</p>
+<p>daban la sensación de hallarse más lejos de lo que estaban en realidad.</p>
+<p>Ya antes de que se hubieran determinado las dimensiones y la masa de nuestra Galaxia, las cefeidas variables de las</p>
+<p>Nubes de Magallanes (en las cuales Miss Leavitt realizó el crucial descubrimiento de la curva de luminosidad-período)</p>
+<p>fueron utilizadas para determinar la distancia que nos separaba de tales Nubes. Resultaron hallarse a más de 100.000 años</p>
+<p>luz de nosotros. Las cifras modernas más exactas sitúan a la Nube de Magallanes Mayor a unos 150.000 años luz de</p>
+<p>distancia, y la Menor, a unos 170.000 años luz. La Nube Mayor tiene un diámetro no superior a la mitad del tamaño de</p>
+<p>nuestra Galaxia, mientras que el de la Menor es la quinta parte de dicha Galaxia. Además, parecen tener una menor</p>
+<p>densidad de estrellas. La Mayor tiene cinco mil millones de estrellas (sólo la 1/20 parte o menos de las contenidas en</p>
+<p>nuestra Galaxia), mientras que la Menor tiene sólo 1,5 miles de millones.</p>
+<p>Éste era el estado de nuestros conocimientos hacia los comienzos de 1920. El Universo conocido tenía un diámetro</p>
+<p>inferior a 200.000 años luz y constaba de nuestra Galaxia y sus dos vecinos. Luego surgió la cuestión de si existía algo más</p>
+<p>allá.</p>
+<p>Resultaban sospechosas ciertas pequeñas manchas de niebla luminosa, llamadas nebulosas (de la voz griega para</p>
+<p>designar la «nube»), que desde hacía tiempo hablan observado los astrónomos. Hacia el 1800, el astrónomo francés Charles</p>
+<p>Messier había catalogado 103 de ellas (muchas se conocen todavía por los números que él les asignó, precedidas por la letra</p>
+<p>«M», de Messier).</p>
+<p>Estas manchas nebulosas, ¿eran simplemente nubes, como indicaba su apariencia? Algunas, tales como la nebulosa</p>
+<p>de Orión (descubierta en 1656 por el astrónomo holandés Christian Huygens), parecían en realidad ser sólo eso. Una nube</p>
+<p>de gas o polvo, de masa igual a unos 500 soles del tamaño del nuestro, e iluminada por estrellas nebulosas que se movían en</p>
+<p>su interior. Otras resultaron ser cúmulos globulares —enormes agregados— de estrellas.</p>
+<p>Pero seguía habiendo manchas nebulosas brillantes que parecían no contener ninguna estrella. En tal caso, ¿por qué</p>
+<p>eran luminosas? En 1845, el astrónomo británico William Parsons (tercer conde de Rosse), utilizando un telescopio de 72</p>
+<p>pulgadas, a cuya construcción dedicó buena parte de su vida, comprobó que algunas de tales nebulosas tenían una estructura</p>
+<p>en espiral, por lo que se denominaron «nebulosas espirales». Sin embargo, esto no ayudaba a explicar la fuente de su</p>
+<p>luminosidad.</p>
+<p>La más espectacular de estas nebulosas, llamada M-31, o Nebulosa de Andrómeda (debido a que se encuentra en la</p>
+<p>constelación homónima), la estudió por vez primera, en 1612, el astrónomo alemán Simon Marius. Es un cuerpo luminoso</p>
+<p>tenue, ovalado y alargado, que tiene aproximadamente la mitad del tamaño de la Luna llena. ¿Estaría constituida por</p>
+<p>estrellas tan distantes, que no se pudieran llegar a identificar, ni siquiera con los telescopios más potentes? Si fuera así, la</p>
+<p>Nebulosa de Andrómeda debería de hallarse a una distancia increíble y, al mismo tiempo, tener enormes dimensiones para</p>
+<p>ser visible a tal distancia. (Ya en 1755, el filósofo alemán Immanuel Kant había especulado sobre la existencia de tales</p>
+<p>acumulaciones de estrellas lejanas, que denominó «universos-islas».)</p>
+<p>En 1924, el astrónomo americano Edwin Powell Hubble dirigió hacia la Nebulosa de Andrómeda el nuevo</p>
+<p>telescopio de 100 pulgadas instalado en el Monte Wilson, California. El nuevo y poderoso instrumento permitió comprobar</p>
+<p>que porciones del borde externo de la nebulosa eran estrellas individuales. Esto reveló definitivamente que la Nebulosa de</p>
+<p>Andrómeda, o al menos parte de ella, se asemejaba a la Vía Láctea, y que quizá pudiera haber algo de cierto en la idea</p>
+<p>kantiana de los «universos-islas».</p>
+<p>Entre las estrellas situadas en el borde de la Nebulosa de Andrómeda había cefeidas variables. Con estos patrones</p>
+<p>de medida se determinó que la Nebulosa se hallaba, aproximadamente, a un millón de años luz de distancia. Así, pues, la</p>
+<p>Nebulosa de Andrómeda se encontraba lejos, muy lejos de nuestra Galaxia. A partir de su distancia, su tamaño aparente</p>
+<p>reveló que debía de ser un gigantesco conglomerado de estrellas, el cual rivalizaba casi con nuestra propia Galaxia.</p>
+<p>Otras nebulosas resultaron ser también agrupaciones de estrellas, más distantes aún que la Nebulosa de</p>
+<p>Andrómeda. Estas «nebulosas extragalácticas» fueron reconocidas en su totalidad como galaxias, nuevos universos que</p>
+<p>reducen el nuestro a uno de los muchos en el espacio. De nuevo se había dilatado el Universo. Era más grande que nunca.</p>
+<p>Se trataba no sólo de cientos de miles de años luz, sino, quizá, de centenares de millones.</p>
+<p>Hacia la década iniciada con el 1930, los astrónomos se vieron enfrentados con varios problemas, al parecer</p>
+<p>insolubles, relativos a estas galaxias. Por un lado, y partiendo de las distancias supuestas, todas las galaxias parecían ser</p>
+<p>mucho más pequeñas que la nuestra. Así, vivíamos en la galaxia mayor del Universo. Por otro lado, las acumulaciones</p>
+<p>globulares que rodeaban a la galaxia de Andrómeda parecían ser sólo la mitad o un tercio menos luminosas que las de</p>
+<p>nuestra Galaxia. (Andrómeda es, poco más o menos, tan rica como nuestra Galaxia en agregados globulares, y éstos se</p>
+<p>hallan dispuestos esféricamente en torno al centro de la misma. Esto parece demostrar que era razonable la suposición de</p>
+<p>Shapley, según la cual las acumulaciones de nuestra galaxia estaban colocadas de la misma manera. Algunas galaxias son</p>
+<p>sorprendentemente ricas en acumulaciones globulares. La M-87, de Virgo, posee, al menos, un millar.)</p>
+<p>4</p>
+<p>El hecho más incongruente era que las distancias de las galaxias parecían implicar que el Universo tenía una</p>
+<p>antigüedad de sólo unos 2 mil millones de años (por razones que veremos más adelante, en este mismo capítulo). Esto era</p>
+<p>sorprendente, ya que los geólogos consideraban que la Tierra era aún más vieja, basándose en lo que se consideraba como</p>
+<p>una prueba incontrovertible.</p>
+<p>La posibilidad de una respuesta se perfiló durante la Segunda Guerra Mundial, cuando el astrónomo americano, de</p>
+<p>origen alemán, Walter Baade, descubrió que era erróneo el patrón con el que se medían las distancias de las Galaxias.</p>
+<p>En 1942 fue provechoso para Baade el hecho de que se apagaron las luces de Los Ángeles durante la guerra, lo cual</p>
+<p>hizo más nítido el cielo nocturno en el Monte Wilson y permitió un detenido estudio de la galaxia de Andrómeda con el</p>
+<p>telescopio Hooker de 100 pulgadas, (llamado así en honor de John B. Hooker, quien financió su construcción.) Al mejorar</p>
+<p>la visibilidad pudo distinguir algunas de las estrellas en las regiones más internas de la galaxia. Inmediatamente apreció</p>
+<p>algunas diferencias llamativas entre estas estrellas y las que se hallaban en las capas externas de la galaxia. Las estrellas más</p>
+<p>luminosas del interior eran rojizas, mientras que las de las capas externas eran azuladas. Además, los gigantes rojos del</p>
+<p>interior no eran tan brillantes como los gigantes azules de las capas externas; estos últimos tenían hasta 100.000 veces la</p>
+<p>luminosidad de nuestro Sol, mientras que los del interior poseían sólo unas 1.000 veces aquella luminosidad. Finalmente, las</p>
+<p>capas externas, donde se hallaban las estrellas azules brillantes, estaban cargadas de polvo, mientras que el interior —con</p>
+<p>sus estrellas rojas, algo menos brillantes— estaba libre de polvo.</p>
+<p>Para Baade parecían existir dos clases de estrellas, de diferentes estructura e historia. Denominó a las estrellas</p>
+<p>azuladas de las capas externas Población I, y a las rojizas del interior, Población II. Se puso de manifiesto que las estrellas</p>
+<p>de la Población I eran relativamente jóvenes, tenían un elevado contenido en metal y seguían órbitas casi circulares en torno</p>
+<p>al centro galáctico, en el plano medio de la galaxia. Por el contrario, las estrellas de la Población II eran relativamente</p>
+<p>antiguas, poseían un bajo contenido metálico, y sus órbitas, sensiblemente elípticas, mostraban una notable inclinación al</p>
+<p>plano medio de la galaxia. Desde el descubrimiento de Baade, ambas Poblaciones han sido divididas en subgrupos más</p>
+<p>precisos.</p>
+<p>Cuando, después de la guerra, se instaló el nuevo telescopio Hale, de 200 pulgadas (así llamado en honor del</p>
+<p>astrónomo americano George Ellery Hale, quien supervisó su construcción), en el Monte Palomar, Baade prosiguió sus</p>
+<p>investigaciones. Halló ciertas irregularidades en la distribución de las dos Poblaciones, irregularidades que dependían de la</p>
+<p>naturaleza de las galaxias implicadas. Las galaxias de la clase «elíptica» —sistemas en forma de elipse y estructura interna</p>
+<p>más bien uniforme— estaban aparentemente constituidas, sobre todo, por estrellas de la Población II, como los agregados</p>
+<p>globulares en cualquier galaxia. Por otra parte, en las «galaxias espirales», los brazos de la espiral estaban formados por</p>
+<p>estrellas de la Población I, con una Población II en el fondo.</p>
+<p>Se estima que sólo un 2 % de las estrellas en el Universo son del tipo de la Población I. Nuestro Sol y las estrellas</p>
+<p>familiares en nuestra vecindad pertenecen a esta clase. Y a partir de este hecho, podemos deducir que la nuestra es una</p>
+<p>galaxia espiral y que nos encontramos en uno de sus brazos. (Esto explica por qué existen tantas nubes de polvo, luminosas</p>
+<p>y oscuras en nuestras proximidades, ya que los brazos espirales de una galaxia se hallan cargados de polvo.) Las fotografías</p>
+<p>muestran que la galaxia de Andrómeda, es también del tipo espiral.</p>
+<p>Pero volvamos de nuevo al problema del patrón. Baade empezó a comparar las estrellas cefeidas halladas en las</p>
+<p>acumulaciones globulares (Población II), con las observadas en el brazo de la espiral en que nos hallamos (Población I). Se</p>
+<p>puso de manifiesto que las cefeidas de las dos Poblaciones eran, en realidad, de dos tipos distintos, por lo que se refería a la</p>
+<p>4 Un modelo de nuestra Galaxia, visto de lado. En torno a la porción central de la Galaxia se encuentran</p>
+<p>conglomerados globulares. Se indica la posición de nuestro Sol con un signo +.</p>
+<p>relación período-luminosidad.</p>
+<p>Las cefeidas de la Población II mostraban la curva período-luminosidad establecida por Leavitt y Shapley. Con este</p>
+<p>patrón, Shapley había medido exactamente las distancias a las acumulaciones globulares y el tamaño de nuestra Galaxia.</p>
+<p>Pero las cefeidas de la Población I seguían un patrón de medida totalmente distinto. Una cefeida de la Población I era de 4 a</p>
+<p>5 veces más luminosa que otra de la Población II del mismo período. Esto significaba que el empleo de la escala de Leavitt</p>
+<p>determinaría un cálculo erróneo en la magnitud absoluta de una cefeida de la Población I a partir de su período. Y si la</p>
+<p>magnitud absoluta era errónea, el cálculo de la distancia lo sería también necesariamente; la estrella se hallaría, en realidad,</p>
+<p>mucho más lejos de lo que indicaba su cálculo.</p>
+<p>Hubble calculó la distancia de la galaxia de Andrómeda, a partir de las cefeidas (de la Población I), en sus capas</p>
+<p>externas, las únicas que pudieron ser distinguidas en aquel entonces. Pero luego, con el patrón revisado, resultó que la</p>
+<p>Galaxia se hallaba, aproximadamente, a unos 2,5 millones de años luz, en vez de menos de 1 millón, que era el cálculo</p>
+<p>anterior. De la misma forma se comprobó que otras galaxias se hallaban también, de forma proporcional, más alejadas de</p>
+<p>nosotros. (Sin embargo, la galaxia de Andrómeda sigue siendo un vecino cercano nuestro. Se estima que la distancia media</p>
+<p>entre las galaxias es de unos 20 millones de años luz.)</p>
+<p>En resumen, el tamaño del Universo conocido se había duplicado ampliamente. Esto resolvió enseguida los</p>
+<p>problemas que se habían planteado en los años 30. Nuestra Galaxia ya no era la más grande de todas; por ejemplo, la de</p>
+<p>Andrómeda era mucho mayor. También se ponía de manifiesto que las acumulaciones globulares de la galaxia de</p>
+<p>Andrómeda eran tan luminosas como las nuestras; se veían menos brillantes sólo porque se había calculado de forma</p>
+<p>errónea su distancia. Finalmente —y por motivos que veremos más adelante—, la nueva escala de distancias permitió</p>
+<p>considerar el Universo como mucho más antiguo —al menos, de 5 mil millones de años—, lo cual ofreció la posibilidad de</p>
+<p>llegar a un acuerdo con las valoraciones de los geólogos sobre la edad de la Tierra.</p>
+<p>Pero la duplicación de la distancia a que se hallan las galaxias no puso punto final al problema del tamaño. Veamos</p>
+<p>ahora la posibilidad de que haya sistemas aún más grandes, acumulaciones de galaxias y supergalaxias.</p>
+<p>Actualmente, los grandes telescopios han revelado que, en efecto, hay acumulaciones de galaxias. Por ejemplo, en</p>
+<p>la constelación de la Cabellera de Berenice existe una gran acumulación elipsoidal de galaxias, cuyo diámetro es de unos 8</p>
+<p>millones de años luz. La «acumulación de la Cabellera» encierra unas 11.000 galaxias, separadas por una distancia media de</p>
+<p>sólo 300.000 años luz (frente a la media de unos 3 millones de años luz que existe entre las galaxias vecinas nuestras).</p>
+<p>Nuestra Galaxia parece formar parte de una «acumulación local» que incluye las Nubes de Magallanes, la galaxia</p>
+<p>de Andrómeda y tres pequeñas «galaxias satélites» próximas a la misma, más algunas otras pequeñas galaxias, con un total</p>
+<p>de aproximadamente 19 miembros. Dos de ellas, llamadas «Maffei I» y «Maffei II» (en honor de Paolo Maffei, el</p>
+<p>astrónomo italiano que informó sobre las mismas por primera vez) no se descubrieron hasta 1971. La tardanza de tal</p>
+<p>descubrimiento se debió al hecho de que sólo pueden detectarse a través de las nubes de polvo interpuestas entre las</p>
+<p>referidas galaxias y nosotros.</p>
+<p>De las acumulaciones locales, sólo nuestra Galaxia, la de Andrómeda y las dos de Maffei son gigantes; las otras</p>
+<p>son enanas. Una de ellas, la IC 1613, quizá contenga sólo 60 millones de estrellas; por tanto, sería apenas algo más que un</p>
+<p>agregado globular. Entre las galaxias, lo mismo que entre las estrellas, las enanas rebasan ampliamente en número a las</p>
+<p>gigantes.</p>
+<p>Si las galaxias forman acumulaciones y acumulaciones de acumulaciones, ¿significa esto que el Universo se</p>
+<p>expande sin límites y que el espacio es infinito? ¿O existe quizás un final, tanto para el Universo como para el espacio? Pues</p>
+<p>bien, los astrónomos pueden descubrir objetos situados a unos 9 mil millones de años luz, y hasta ahora no hay indicios de</p>
+<p>que exista un final del Universo. Teóricamente pueden esgrimirse argumentos tanto para admitir que el espacio tiene un</p>
+<p>final, como para decir que no lo tiene; tanto para afirmar que existe un comienzo en el tiempo, como para oponer la</p>
+<p>hipótesis de un no comienzo. Habiendo, pues, considerado el espacio, permítasenos ahora exponer el tiempo.</p>
+</div>
+<script>
+const synth=window.speechSynthesis;
+let queue=[];
+let idx=0;
+function buildQueue(){
+  const ps=document.querySelectorAll('#text p');
+  queue=[];
+  ps.forEach(p=>{ if(p.textContent.trim()) queue.push(p.textContent.trim()); });
+  idx=0;
+}
+function play(){
+  if(synth.paused){ synth.resume(); return; }
+  if(synth.speaking) return;
+  buildQueue();
+  speakNext();
+}
+function speakNext(){
+  if(idx>=queue.length) return;
+  const u=new SpeechSynthesisUtterance(queue[idx]);
+  u.lang='es-ES';
+  u.rate=parseFloat(document.getElementById('rate').value);
+  u.onend=function(){ idx++; speakNext(); };
+  u.onerror=function(){ idx++; speakNext(); };
+  synth.speak(u);
+}
+function pause(){ if(synth.speaking) synth.pause(); }
+function stop(){ synth.cancel(); idx=0; }
+</script>
+</body>
+</html>
