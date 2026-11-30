@@ -2,12 +2,15 @@ package io.github.douglasadvaita.geoalarm.ui
 
 import android.Manifest
 import android.content.Context
+import android.graphics.DashPathEffect
+import android.graphics.Paint
 import android.location.Location
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Looper
 import android.widget.Toast
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -43,7 +46,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -58,6 +64,7 @@ import io.github.douglasadvaita.geoalarm.service.WatchService
 import io.github.douglasadvaita.geoalarm.util.GpxExport
 import io.github.douglasadvaita.geoalarm.util.TrackCodec
 import io.github.douglasadvaita.geoalarm.util.TrackDates
+import io.github.douglasadvaita.geoalarm.util.TrackPoint
 import com.google.android.gms.location.LocationCallback
 import com.google.android.gms.location.LocationRequest
 import com.google.android.gms.location.LocationResult
@@ -264,6 +271,10 @@ fun TripsScreen(onBack: () -> Unit) {
             myLat = myLat,
             myLng = myLng
         )
+        if (days.isNotEmpty()) {
+            Spacer(Modifier.height(6.dp))
+            ModeLegendRow()
+        }
         Spacer(Modifier.height(8.dp))
         LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             items(days, key = { it.dayKey }) { d -> LegendChip(d) }
@@ -309,14 +320,19 @@ private fun TripsMap(modifier: Modifier, days: List<TrackDay>, stays: List<Track
         update = { mv ->
             mv.overlays.clear()
             val all = ArrayList<GeoPoint>()
+            val density = mv.resources.displayMetrics.density
             for (d in days) {
                 val pts = TrackCodec.decode(d.startLat, d.startLng, d.startMs, d.encoded)
                 if (pts.size >= 2) {
-                    mv.overlays.add(Polyline().apply {
-                        setPoints(pts.map { GeoPoint(it.lat, it.lng) })
-                        outlinePaint.color = dayColor(d.dayKey)
-                        outlinePaint.strokeWidth = 8f
-                    })
+                    val color = dayColor(d.dayKey)
+                    // Un trazo por modo (a pie, bici, auto, avión) dentro del mismo día
+                    for (run in TrackModes.runs(pts)) {
+                        mv.overlays.add(Polyline().apply {
+                            setPoints(run.points.map { GeoPoint(it.lat, it.lng) })
+                            outlinePaint.color = color
+                            TrackModes.applyStyle(this, run.mode, density)
+                        })
+                    }
                     all.add(GeoPoint(pts.first().lat, pts.first().lng))
                     all.add(GeoPoint(pts.last().lat, pts.last().lng))
                 }
@@ -380,6 +396,184 @@ private fun TripsMap(modifier: Modifier, days: List<TrackDay>, stays: List<Track
             },
             modifier = Modifier.align(Alignment.BottomEnd).padding(12.dp)
         ) { Text("📍") }
+    }
+}
+
+// Leyenda del trazo: a pie continuo, trotar rayas finas, bici rayas gruesas, auto puntos, avión puntos grandes
+@Composable
+private fun ModeLegendRow() {
+    val c = MaterialTheme.colorScheme.onSurfaceVariant
+    Row(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        ModeLegend("a pie", c, 1.8f, null)
+        ModeLegend("trotar", c, 2.2f, floatArrayOf(6f, 5f))
+        ModeLegend("bici", c, 3.4f, floatArrayOf(9f, 5f))
+        ModeLegend("auto", c, 4.2f, floatArrayOf(0.1f, 12f))
+        ModeLegend("avión", c, 7f, floatArrayOf(0.1f, 18f))
+    }
+}
+
+@Composable
+private fun ModeLegend(label: String, color: Color, strokeDp: Float, dashDp: FloatArray?) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Canvas(Modifier.size(22.dp, 10.dp)) {
+            drawLine(
+                color = color,
+                start = Offset(0f, size.height / 2f),
+                end = Offset(size.width, size.height / 2f),
+                strokeWidth = strokeDp.dp.toPx(),
+                cap = StrokeCap.Round,
+                pathEffect = dashDp?.let { d ->
+                    PathEffect.dashPathEffect(d.map { it.dp.toPx() }.toFloatArray(), 0f)
+                }
+            )
+        }
+        Spacer(Modifier.width(3.dp))
+        Text(label, style = MaterialTheme.typography.labelSmall)
+    }
+}
+
+// Deduce el modo de cada tramo a partir de la velocidad y lo dibuja con un trazo propio.
+// El análisis se hace sobre el recorrido completo del día y con la velocidad suavizada en
+// ventanas de 60 s, de modo que un salto de GPS o un semáforo no cambian el trazo.
+private object TrackModes {
+    enum class Mode { STOP, WALK, RUN, BIKE, CAR, PLANE }
+
+    data class Run(val mode: Mode, val points: List<TrackPoint>)
+
+    fun runs(points: List<TrackPoint>): List<Run> {
+        val n = points.size - 1
+        if (n < 1) return emptyList()
+        val dist = DoubleArray(n)
+        val secs = DoubleArray(n)
+        val mids = LongArray(n)
+        for (i in 0 until n) {
+            val a = points[i]
+            val b = points[i + 1]
+            dist[i] = TrackCodec.distanceM(a.lat, a.lng, b.lat, b.lng)
+            secs[i] = ((b.atMs - a.atMs) / 1000.0).coerceAtLeast(1.0)
+            mids[i] = a.atMs + (b.atMs - a.atMs) / 2
+        }
+        val prefD = DoubleArray(n + 1)
+        val prefS = DoubleArray(n + 1)
+        for (i in 0 until n) {
+            prefD[i + 1] = prefD[i] + dist[i]
+            prefS[i + 1] = prefS[i] + secs[i]
+        }
+        val kmh = DoubleArray(n)
+        var lo = 0
+        var hi = 0
+        for (i in 0 until n) {
+            while (lo < i && mids[i] - mids[lo] > 30_000) lo++
+            if (hi < i) hi = i
+            while (hi + 1 < n && mids[hi + 1] - mids[i] <= 30_000) hi++
+            val s = prefS[hi + 1] - prefS[lo]
+            kmh[i] = if (s <= 0.0) 0.0 else (prefD[hi + 1] - prefD[lo]) / s * 3.6
+        }
+        val modes = Array(n) { classify(kmh[it]) }
+        mergeShort(modes, secs)
+
+        val out = ArrayList<Run>()
+        var start = 0
+        for (i in 0..n) {
+            if (i == n || modes[i] != modes[start]) {
+                var mode = modes[start]
+                if (mode == Mode.PLANE) {
+                    var d = 0.0
+                    for (k in start until i) d += dist[k]
+                    if (d < 5_000.0) mode = Mode.CAR
+                }
+                if (mode != Mode.STOP) out.add(Run(mode, points.subList(start, i + 1)))
+                start = i
+            }
+        }
+        return out
+    }
+
+    private fun classify(kmh: Double): Mode = when {
+        kmh < 1.8 -> Mode.STOP
+        kmh < 6.0 -> Mode.WALK
+        kmh < 10.0 -> Mode.RUN
+        kmh < 24.0 -> Mode.BIKE
+        kmh < 160.0 -> Mode.CAR
+        else -> Mode.PLANE
+    }
+
+    // Un tramo más corto que el mínimo de su modo se absorbe por el vecino más largo
+    private fun mergeShort(modes: Array<Mode>, secs: DoubleArray) {
+        repeat(3) {
+            var i = 0
+            while (i < modes.size) {
+                var j = i
+                while (j + 1 < modes.size && modes[j + 1] == modes[i]) j++
+                var dur = 0.0
+                for (k in i..j) dur += secs[k]
+                if (dur < minSecs(modes[i])) {
+                    val left = if (i > 0) neighborSecs(modes, secs, i - 1, -1) else -1.0
+                    val right = if (j + 1 < modes.size) neighborSecs(modes, secs, j + 1, 1) else -1.0
+                    val target = when {
+                        left < 0.0 && right < 0.0 -> modes[i]
+                        left < 0.0 -> modes[j + 1]
+                        right < 0.0 -> modes[i - 1]
+                        left >= right -> modes[i - 1]
+                        else -> modes[j + 1]
+                    }
+                    for (k in i..j) modes[k] = target
+                }
+                i = j + 1
+            }
+        }
+    }
+
+    private fun neighborSecs(modes: Array<Mode>, secs: DoubleArray, from: Int, step: Int): Double {
+        var k = from
+        var s = 0.0
+        var guard = 0
+        while (k in modes.indices && modes[k] == modes[from] && guard < 10_000) {
+            s += secs[k]
+            k += step
+            guard++
+        }
+        return s
+    }
+
+    private fun minSecs(m: Mode): Double = when (m) {
+        Mode.WALK -> 20.0
+        Mode.RUN -> 25.0
+        Mode.BIKE -> 30.0
+        Mode.CAR -> 45.0
+        Mode.PLANE -> 120.0
+        Mode.STOP -> 60.0
+    }
+
+    fun applyStyle(poly: Polyline, mode: Mode, density: Float) {
+        val p = poly.outlinePaint
+        p.isAntiAlias = true
+        p.strokeCap = Paint.Cap.ROUND
+        p.pathEffect = null
+        when (mode) {
+            Mode.WALK -> p.strokeWidth = 1.8f * density
+            Mode.RUN -> {
+                p.strokeWidth = 2.2f * density
+                p.pathEffect = DashPathEffect(floatArrayOf(6f * density, 5f * density), 0f)
+            }
+            Mode.BIKE -> {
+                p.strokeWidth = 3.4f * density
+                p.pathEffect = DashPathEffect(floatArrayOf(9f * density, 5f * density), 0f)
+            }
+            Mode.CAR -> {
+                p.strokeWidth = 4.2f * density
+                p.pathEffect = DashPathEffect(floatArrayOf(0.1f, 12f * density), 0f)
+            }
+            Mode.PLANE -> {
+                p.strokeWidth = 7f * density
+                p.pathEffect = DashPathEffect(floatArrayOf(0.1f, 18f * density), 0f)
+            }
+            Mode.STOP -> p.strokeWidth = 2f * density
+        }
     }
 }
 

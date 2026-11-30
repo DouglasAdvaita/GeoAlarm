@@ -9,9 +9,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -44,7 +44,14 @@ fun SettingsScreen(onBack: () -> Unit) {
     val curCode = remember { UpdateChecker.currentCode(ctx) }
     val curName = remember { UpdateChecker.currentName(ctx) }
 
-    Scaffold(topBar = { androidx.compose.material3.TopAppBar(title = { Text("Ajustes") }) }) { pad ->
+    Scaffold(
+        topBar = {
+            androidx.compose.material3.TopAppBar(
+                title = { Text("Ajustes") },
+                navigationIcon = { TextButton(onClick = onBack) { Text("←", style = MaterialTheme.typography.headlineMedium) } }
+            )
+        }
+    ) { pad ->
         Column(Modifier.fillMaxSize().padding(pad).padding(16.dp)) {
             Text("Versión instalada: $curName", style = MaterialTheme.typography.titleMedium)
             Spacer(Modifier.height(12.dp))
@@ -163,9 +170,6 @@ fun SettingsScreen(onBack: () -> Unit) {
                 },
                 modifier = Modifier.fillMaxWidth(),
             ) { Text("Compartir la app (APK)") }
-
-            Spacer(Modifier.height(16.dp))
-            OutlinedButton(onClick = onBack, modifier = Modifier.fillMaxWidth()) { Text("Volver") }
         }
     }
 }
