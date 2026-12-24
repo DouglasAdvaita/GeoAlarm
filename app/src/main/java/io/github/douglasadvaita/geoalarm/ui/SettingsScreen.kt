@@ -1,6 +1,7 @@
 package io.github.douglasadvaita.geoalarm.ui
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -24,8 +25,12 @@ import android.net.Uri
 import android.widget.Toast
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
+import io.github.douglasadvaita.geoalarm.service.WatchService
+import io.github.douglasadvaita.geoalarm.util.RastreoPrefs
 import java.io.File
 import io.github.douglasadvaita.geoalarm.util.ReleaseInfo
 import io.github.douglasadvaita.geoalarm.util.UpdateChecker
@@ -40,7 +45,9 @@ fun SettingsScreen(onBack: () -> Unit) {
     var latest by remember { mutableStateOf<ReleaseInfo?>(null) }
     var busy by remember { mutableStateOf(false) }
     var progress by remember { mutableStateOf(-1) }
+    var apkListo by remember { mutableStateOf<File?>(null) }
     var comentario by remember { mutableStateOf("") }
+    var rastreoOn by remember { mutableStateOf(RastreoPrefs.enabled(ctx)) }
     val curCode = remember { UpdateChecker.currentCode(ctx) }
     val curName = remember { UpdateChecker.currentName(ctx) }
 
@@ -55,51 +62,86 @@ fun SettingsScreen(onBack: () -> Unit) {
         Column(Modifier.fillMaxSize().padding(pad).padding(16.dp)) {
             Text("Versión instalada: $curName", style = MaterialTheme.typography.titleMedium)
             Spacer(Modifier.height(12.dp))
+            Row(Modifier.fillMaxWidth()) {
+                Text(
+                    "Buscar este celular desde la web",
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.weight(1f)
+                )
+                Switch(
+                    checked = rastreoOn,
+                    onCheckedChange = { v ->
+                        rastreoOn = v
+                        RastreoPrefs.setEnabled(ctx, v)
+                        if (v) {
+                            try {
+                                ContextCompat.startForegroundService(
+                                    ctx,
+                                    Intent(ctx, WatchService::class.java)
+                                        .apply { action = WatchService.ACTION_START }
+                                )
+                            } catch (_: Exception) {}
+                        }
+                    }
+                )
+            }
+            Text(
+                "Prende la vigilancia de rastreo: cada minuto pregunta si pediste buscarlo desde la página. " +
+                    "Solo cuando hay pedido manda la ubicación, un punto por minuto durante 30 minutos.",
+                style = MaterialTheme.typography.bodySmall
+            )
+            Spacer(Modifier.height(12.dp))
             Button(
                 enabled = !busy,
                 onClick = {
-                    busy = true; status = "Consultando GitHub…"; latest = null; progress = -1
+                    busy = true; progress = -1
                     scope.launch {
                         try {
+                            val previo = apkListo
+                            if (previo != null && previo.exists()) {
+                                status = "Abriendo instalador de Android…"
+                                val abierto = UpdateChecker.installApk(ctx, previo)
+                                status = if (abierto)
+                                    "Instalador abierto: tocá «Instalar» para terminar."
+                                else
+                                    "No se abrió el instalador. Permití «Instalar apps desconocidas» para GeoAlarm y tocá de nuevo el botón."
+                                return@launch
+                            }
+                            status = "Consultando GitHub…"; latest = null
                             val r = UpdateChecker.checkLatest()
                             latest = r
-                            status = if (r.versionCode > curCode) "Hay actualización: ${r.tag}"
-                            else "Ya estás al día (${r.tag})."
+                            if (r.versionCode <= curCode) {
+                                status = "Ya estás al día (${r.tag})."
+                                return@launch
+                            }
+                            status = "Hay actualización ${r.tag}. Descargando…"
+                            progress = 0
+                            val apk = UpdateChecker.downloadApk(ctx, r.apkUrl) { progress = it }
+                            apkListo = apk
+                            status = "Descargado. Abriendo instalador de Android…"
+                            val abierto = UpdateChecker.installApk(ctx, apk)
+                            status = if (abierto)
+                                "Instalador abierto: tocá «Instalar» para terminar."
+                            else
+                                "No se abrió el instalador. Permití «Instalar apps desconocidas» para GeoAlarm y tocá de nuevo el botón."
                         } catch (e: Exception) {
                             status = "Error: ${e.message}"
                         } finally { busy = false }
                     }
                 },
                 modifier = Modifier.fillMaxWidth()
-            ) { Text("Buscar actualización") }
+            ) { Text(if (apkListo != null) "Instalar actualización" else "Buscar actualización") }
             Spacer(Modifier.height(8.dp))
             if (status.isNotEmpty()) Text(status)
             latest?.let { r ->
-                if (r.versionCode > curCode) {
+                if (r.versionCode > curCode && r.notes.isNotBlank()) {
                     Spacer(Modifier.height(8.dp))
-                    if (r.notes.isNotBlank()) Text(r.notes.take(500), style = MaterialTheme.typography.bodySmall)
-                    Spacer(Modifier.height(8.dp))
-                    Button(
-                        enabled = !busy,
-                        onClick = {
-                            busy = true; progress = 0; status = "Descargando APK…"
-                            scope.launch {
-                                try {
-                                    val apk = UpdateChecker.downloadApk(ctx, r.apkUrl) { progress = it }
-                                    status = "Descargado. Abriendo instalador…"
-                                    UpdateChecker.installApk(ctx, apk)
-                                } catch (e: Exception) {
-                                    status = "Error: ${e.message}"
-                                } finally { busy = false }
-                            }
-                        },
-                        modifier = Modifier.fillMaxWidth()
-                    ) { Text("Descargar e instalar ${r.tag}") }
-                    if (progress >= 0) {
-                        Spacer(Modifier.height(8.dp))
-                        LinearProgressIndicator(progress = progress / 100f, modifier = Modifier.fillMaxWidth())
-                    }
+                    Text(r.notes.take(500), style = MaterialTheme.typography.bodySmall)
                 }
+            }
+            if (progress >= 0) {
+                Spacer(Modifier.height(8.dp))
+                LinearProgressIndicator(progress = progress / 100f, modifier = Modifier.fillMaxWidth())
             }
             Spacer(Modifier.height(16.dp))
 
