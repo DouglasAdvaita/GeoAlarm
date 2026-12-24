@@ -232,7 +232,6 @@ async function cargar(){
         "</b> - el celular manda la ubicacion cada minuto.<br>"
        : "Sin busqueda activa: toca Buscar ahora y en un minuto el celular empieza a mandar su ubicacion.<br>")+
      "El celular se conecto por ultima vez "+ritmo(d.ultimo_contacto)+" ("+hora(d.ultimo_contacto)+").<br>"+
-     "<a target='_blank' href='https://www.google.com/maps/search/?api=1&query="+u.lat+","+u.lng+"'>Abrir en Google Maps</a><br>"+
      "Puntos en esta lista: "+pts.length;
    mapa.setView([u.lat,u.lng],Math.max(mapa.getZoom(),16));
  } else {

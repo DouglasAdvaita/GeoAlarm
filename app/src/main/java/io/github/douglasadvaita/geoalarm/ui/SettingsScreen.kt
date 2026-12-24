@@ -45,7 +45,7 @@ import kotlinx.coroutines.withContext
 
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
-fun SettingsScreen(onBack: () -> Unit) {
+fun SettingsScreen(onBack: () -> Unit, onViewer: () -> Unit) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     var status by remember { mutableStateOf("") }
@@ -79,80 +79,7 @@ fun SettingsScreen(onBack: () -> Unit) {
         Column(Modifier.fillMaxSize().padding(pad).padding(16.dp)) {
             Text("Versión instalada: $curName", style = MaterialTheme.typography.titleMedium)
             Spacer(Modifier.height(12.dp))
-            Row(Modifier.fillMaxWidth()) {
-                Text(
-                    "Buscar este celular",
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.weight(1f)
-                )
-                Switch(
-                    checked = rastreoOn,
-                    onCheckedChange = { v ->
-                        rastreoOn = v
-                        RastreoPrefs.setEnabled(ctx, v)
-                        if (v) {
-                            try {
-                                ContextCompat.startForegroundService(
-                                    ctx,
-                                    Intent(ctx, WatchService::class.java)
-                                        .apply { action = WatchService.ACTION_START }
-                                )
-                            } catch (_: Exception) {}
-                        }
-                    }
-                )
-            }
-            Text(
-                "La ubicación aparece en geoalarm.onrender.com",
-                style = MaterialTheme.typography.bodySmall
-            )
-            Spacer(Modifier.height(8.dp))
-            OutlinedTextField(
-                value = rastreoUser,
-                onValueChange = { rastreoUser = it },
-                label = { Text("Usuario (correo)") },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth()
-            )
-            Spacer(Modifier.height(8.dp))
-            OutlinedTextField(
-                value = rastreoPass,
-                onValueChange = { rastreoPass = it },
-                label = { Text("Contraseña") },
-                singleLine = true,
-                visualTransformation = PasswordVisualTransformation(),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                modifier = Modifier.fillMaxWidth()
-            )
-            Spacer(Modifier.height(8.dp))
-            Button(
-                enabled = !creando,
-                onClick = {
-                    if (rastreoUser.isBlank() || rastreoPass.isBlank()) {
-                        rastreoMsg = "Completá el usuario y la contraseña."
-                    } else {
-                        creando = true
-                        scope.launch {
-                            val ok = withContext(Dispatchers.IO) {
-                                RastreoClient.guardarCredenciales(rastreoUser.trim(), rastreoPass)
-                            }
-                            creando = false
-                            rastreoMsg = if (ok)
-                                "Usuario creado: entrá a la página con ese usuario y esa contraseña."
-                            else
-                                "No se pudo crear: revisá la conexión y probá de nuevo."
-                        }
-                    }
-                },
-                modifier = Modifier.fillMaxWidth()
-            ) { Text("Crear") }
-            if (rastreoMsg.isNotEmpty()) {
-                Spacer(Modifier.height(8.dp))
-                Text(rastreoMsg)
-            }
-            Spacer(Modifier.height(12.dp))
-            HorizontalDivider(modifier = Modifier.padding(top = 6.dp))
-            Spacer(Modifier.height(12.dp))
+            // La sección "Buscar este celular" está al final de Ajustes.
             Button(
                 enabled = !busy,
                 onClick = {
@@ -274,6 +201,87 @@ fun SettingsScreen(onBack: () -> Unit) {
                 },
                 modifier = Modifier.fillMaxWidth(),
             ) { Text("Compartir la app (APK)") }
+
+            Spacer(Modifier.height(16.dp))
+
+            // ---- Buscar este celular (rastreo a pedido) ----
+            HorizontalDivider(modifier = Modifier.padding(top = 6.dp))
+            Row(Modifier.fillMaxWidth()) {
+                Text(
+                    "Buscar este celular",
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.weight(1f)
+                )
+                Switch(
+                    checked = rastreoOn,
+                    onCheckedChange = { v ->
+                        rastreoOn = v
+                        RastreoPrefs.setEnabled(ctx, v)
+                        if (v) {
+                            try {
+                                ContextCompat.startForegroundService(
+                                    ctx,
+                                    Intent(ctx, WatchService::class.java)
+                                        .apply { action = WatchService.ACTION_START }
+                                )
+                            } catch (_: Exception) {}
+                        }
+                    }
+                )
+            }
+            Text(
+                "La ubicación aparece en geoalarm.onrender.com",
+                style = MaterialTheme.typography.bodySmall
+            )
+            Spacer(Modifier.height(8.dp))
+            OutlinedTextField(
+                value = rastreoUser,
+                onValueChange = { rastreoUser = it },
+                label = { Text("Usuario (correo)") },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth()
+            )
+            Spacer(Modifier.height(8.dp))
+            OutlinedTextField(
+                value = rastreoPass,
+                onValueChange = { rastreoPass = it },
+                label = { Text("Contraseña") },
+                singleLine = true,
+                visualTransformation = PasswordVisualTransformation(),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                modifier = Modifier.fillMaxWidth()
+            )
+            Spacer(Modifier.height(8.dp))
+            Button(
+                enabled = !creando,
+                onClick = {
+                    if (rastreoUser.isBlank() || rastreoPass.isBlank()) {
+                        rastreoMsg = "Completá el usuario y la contraseña."
+                    } else {
+                        creando = true
+                        scope.launch {
+                            val ok = withContext(Dispatchers.IO) {
+                                RastreoClient.guardarCredenciales(rastreoUser.trim(), rastreoPass)
+                            }
+                            creando = false
+                            rastreoMsg = if (ok)
+                                "Usuario creado: entrá a la página con ese usuario y esa contraseña."
+                            else
+                                "No se pudo crear: revisá la conexión y probá de nuevo."
+                        }
+                    }
+                },
+                modifier = Modifier.fillMaxWidth()
+            ) { Text("Crear") }
+            if (rastreoMsg.isNotEmpty()) {
+                Spacer(Modifier.height(8.dp))
+                Text(rastreoMsg)
+            }
+            Spacer(Modifier.height(8.dp))
+            Button(
+                onClick = onViewer,
+                modifier = Modifier.fillMaxWidth()
+            ) { Text("Ver la página de búsqueda") }
         }
     }
 }

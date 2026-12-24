@@ -61,7 +61,7 @@ import kotlinx.coroutines.delay
 
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
-fun ListScreen(vm: AlarmViewModel, onAdd: () -> Unit, onEdit: (Long) -> Unit, onMap: () -> Unit, onTrips: () -> Unit, onHistory: () -> Unit, onViewer: () -> Unit, onSettings: () -> Unit) {
+fun ListScreen(vm: AlarmViewModel, onAdd: () -> Unit, onEdit: (Long) -> Unit, onMap: () -> Unit, onTrips: () -> Unit, onHistory: () -> Unit, onSettings: () -> Unit) {
     val alarms by vm.alarms.collectAsState()
     val isWatching by WatchState.isWatching.collectAsState()
     val enabledCount by WatchState.enabledCount.collectAsState()
@@ -116,8 +116,6 @@ fun ListScreen(vm: AlarmViewModel, onAdd: () -> Unit, onEdit: (Long) -> Unit, on
                 TextButton(onClick = onSettings) { Text("Ajustes") }
             }
             Spacer(Modifier.height(4.dp))
-            Button(onClick = onViewer, modifier = Modifier.fillMaxWidth()) { Text("Ver ubicación") }
-            Spacer(Modifier.height(8.dp))
             if (alarms.isEmpty()) {
                 Text("Sin alarmas. Toca + para crear: ej. 'Parada ómnibus' o 'Super'.")
             }

@@ -105,11 +105,10 @@ fun AppNav(vm: AlarmViewModel) {
                 onMap = { nav.navigate("allmap") },
                 onTrips = { nav.navigate("trips") },
                 onHistory = { nav.navigate("history") },
-                onViewer = { nav.navigate("viewer") },
                 onSettings = { nav.navigate("settings") })
         }
         composable("settings") {
-            SettingsScreen(onBack = { nav.popBackStack() })
+            SettingsScreen(onBack = { nav.popBackStack() }, onViewer = { nav.navigate("viewer") })
         }
         composable("viewer") {
             UbicacionScreen(onBack = { nav.popBackStack() })

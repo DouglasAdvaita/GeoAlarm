@@ -113,4 +113,69 @@ object RastreoClient {
             ""
         }
     }
+
+    data class PuntoRastreo(
+        val lat: Double, val lng: Double, val precisionM: Double,
+        val bateria: Int, val atMs: Long
+    )
+
+    data class DatosRastreo(
+        val puntos: List<PuntoRastreo>, val ultimoContacto: Long,
+        val pingHasta: Long, val sonarHasta: Long
+    )
+
+    // Entra a la pagina con usuario/contrasena y trae las ubicaciones.
+    fun datos(user: String, password: String): DatosRastreo? {
+        return try {
+            val cuerpoLogin = JSONObject().apply {
+                put("user", user)
+                put("password", password)
+            }.toString()
+            val connLogin = (URL("$BASE_URL/api/login").openConnection() as HttpURLConnection).apply {
+                requestMethod = "POST"
+                doOutput = true
+                connectTimeout = 20_000
+                readTimeout = 20_000
+                setRequestProperty("Content-Type", "application/json")
+            }
+            OutputStreamWriter(connLogin.outputStream).use { it.write(cuerpoLogin) }
+            val cookie = if (connLogin.responseCode == 200) {
+                connLogin.getHeaderField("Set-Cookie")?.split(";")?.firstOrNull()
+            } else null
+            connLogin.disconnect()
+            if (cookie.isNullOrBlank()) return null
+            val conn = (URL("$BASE_URL/api/datos").openConnection() as HttpURLConnection).apply {
+                connectTimeout = 20_000
+                readTimeout = 20_000
+                setRequestProperty("Cookie", cookie)
+            }
+            val ok = conn.responseCode == 200
+            val texto = if (ok) conn.inputStream.bufferedReader().use { it.readText() } else ""
+            conn.disconnect()
+            if (!ok || texto.isBlank()) return null
+            val j = JSONObject(texto)
+            val arr = j.optJSONArray("puntos") ?: return null
+            val pts = mutableListOf<PuntoRastreo>()
+            for (i in 0 until arr.length()) {
+                val p = arr.optJSONObject(i) ?: continue
+                pts.add(
+                    PuntoRastreo(
+                        lat = p.optDouble("lat", 0.0),
+                        lng = p.optDouble("lng", 0.0),
+                        precisionM = p.optDouble("precision_m", 0.0),
+                        bateria = if (p.has("bateria") && !p.isNull("bateria")) p.optInt("bateria", -1) else -1,
+                        atMs = p.optLong("recibido_ms", 0L)
+                    )
+                )
+            }
+            DatosRastreo(
+                puntos = pts,
+                ultimoContacto = j.optLong("ultimo_contacto", 0L),
+                pingHasta = j.optLong("ping_hasta", 0L),
+                sonarHasta = j.optLong("sonar_hasta", 0L)
+            )
+        } catch (_: Exception) {
+            null
+        }
+    }
 }
