@@ -14,6 +14,7 @@ from urllib.parse import urlparse
 BASE = os.path.dirname(os.path.abspath(__file__))
 DB_PATH = os.path.join(BASE, "rastreo.db")
 WEB_PASSWORD = os.environ.get("WEB_PASSWORD", "")
+WEB_USER = os.environ.get("WEB_USER", "")
 DEVICE_TOKEN = os.environ.get("DEVICE_TOKEN", "")
 PORT = int(os.environ.get("PORT", "8788"))
 DURACION_BUSQUEDA_MS = 30 * 60 * 1000
@@ -125,7 +126,9 @@ PAGINA = r"""<!doctype html>
  <button id="btnDetener" class="sec">Detener busqueda</button>
 </div></header>
 <div id="login" class="tarjeta">
- <p>Contrasena de la pagina:</p>
+ <p>Usuario:</p>
+ <input type="email" id="usuario" autocomplete="username" placeholder="tu correo">
+ <p>Contrasena:</p>
  <input type="password" id="clave" autocomplete="current-password">
  <button id="btnEntrar">Entrar</button>
  <p id="errorLogin" style="color:#e57373"></p>
@@ -186,9 +189,10 @@ async function cargar(){
  }
 }
 document.getElementById("btnEntrar").onclick=async()=>{
+ let usuario=document.getElementById("usuario").value;
  let clave=document.getElementById("clave").value;
  let r=await fetch("/api/login",{method:"POST",headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({password:clave})});
+   body:JSON.stringify({user:usuario,password:clave})});
  if(r.ok){ cargar(); }
  else document.getElementById("errorLogin").textContent="Contrasena incorrecta.";
 };
@@ -276,7 +280,10 @@ class Manejador(BaseHTTPRequestHandler):
         if ruta == "/api/login":
             datos = self.leer_json()
             clave = str(datos.get("password", ""))
-            if WEB_PASSWORD and hmac.compare_digest(clave, WEB_PASSWORD):
+            usuario = str(datos.get("user", ""))
+            clave_ok = bool(WEB_PASSWORD) and hmac.compare_digest(clave, WEB_PASSWORD)
+            usuario_ok = (not WEB_USER) or hmac.compare_digest(usuario, WEB_USER)
+            if clave_ok and usuario_ok:
                 cookie = "rastreo=%s; Path=/; HttpOnly; Max-Age=604800; SameSite=Lax" % cookie_nueva()
                 self.responder(200, {"ok": True}, extra=[("Set-Cookie", cookie)])
             else:
