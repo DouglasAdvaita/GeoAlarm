@@ -13,12 +13,13 @@ object RastreoClient {
 
     data class Estado(val ping: Boolean, val sonar: Boolean)
 
-    fun estado(): Estado {
+    fun estado(user: String): Estado {
         return try {
             val conn = (URL("$BASE_URL/api/estado").openConnection() as HttpURLConnection).apply {
                 connectTimeout = 10_000
                 readTimeout = 10_000
                 setRequestProperty("X-Device-Token", DEVICE_TOKEN)
+                setRequestProperty("X-User", user)
             }
             val ok = conn.responseCode == 200
             val texto = if (ok) conn.inputStream.bufferedReader().use { it.readText() } else ""
@@ -49,7 +50,7 @@ object RastreoClient {
         }
     }
 
-    fun mandarPunto(lat: Double, lng: Double, precisionM: Float, velocidad: Float, bateria: Int): Boolean {
+    fun mandarPunto(lat: Double, lng: Double, precisionM: Float, velocidad: Float, bateria: Int, user: String): Boolean {
         return try {
             val cuerpo = JSONObject().apply {
                 put("lat", lat)
@@ -57,6 +58,7 @@ object RastreoClient {
                 put("precision_m", precisionM.toDouble())
                 put("velocidad", velocidad.toDouble())
                 put("bateria", bateria)
+                put("user", user)
             }.toString()
             val conn = (URL("$BASE_URL/api/punto").openConnection() as HttpURLConnection).apply {
                 requestMethod = "POST"

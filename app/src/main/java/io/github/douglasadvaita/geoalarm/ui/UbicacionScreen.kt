@@ -109,7 +109,7 @@ fun UbicacionScreen(onBack: () -> Unit) {
         if (!entrar) {
             Column(Modifier.fillMaxSize().padding(pad).padding(16.dp)) {
                 Text(
-                    "Entrá con tu usuario y contraseña. Quedan guardados en este celular para ver la ubicación la próxima vez sin volver a escribirlos.",
+                    "Entrá con el usuario y la contraseña del celular que querés buscar. Quedan guardados en este celular para la próxima vez.",
                     style = MaterialTheme.typography.bodySmall
                 )
                 Spacer(Modifier.height(12.dp))

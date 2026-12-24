@@ -235,7 +235,7 @@ class WatchService : Service() {
         rastreoJob = scope.launch {
             while (isActive) {
                 if (!RastreoPrefs.enabled(this@WatchService)) break
-                val est = RastreoClient.estado()
+                val est = RastreoClient.estado(RastreoPrefs.ownUser(this@WatchService))
                 if (est.ping) mandarPuntoRastreo()
                 if (est.sonar) iniciarSonido()
                 delay(60_000L)
@@ -252,7 +252,7 @@ class WatchService : Service() {
             val tg = ToneGenerator(AudioManager.STREAM_ALARM, 60)
             try {
                 while (isActive) {
-                    if (!RastreoClient.estado().sonar) break
+                    if (!RastreoClient.estado(RastreoPrefs.ownUser(this@WatchService)).sonar) break
                     try { tg.startTone(ToneGenerator.TONE_PROP_BEEP, 180) } catch (_: Exception) {}
                     delay(1_000L)
                 }
@@ -282,7 +282,8 @@ class WatchService : Service() {
             lng = loc.longitude,
             precisionM = if (loc.hasAccuracy()) loc.accuracy else 0f,
             velocidad = if (loc.hasSpeed()) loc.speed else 0f,
-            bateria = bateria
+            bateria = bateria,
+            user = RastreoPrefs.ownUser(this@WatchService)
         )
     }
 

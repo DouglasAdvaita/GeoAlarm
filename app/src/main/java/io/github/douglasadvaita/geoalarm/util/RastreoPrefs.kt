@@ -9,6 +9,8 @@ object RastreoPrefs {
     private const val K_ON = "enabled"
     private const val K_USER = "user"
     private const val K_PASS = "password"
+    private const val K_OWN_USER = "own_user"
+    private const val K_OWN_PASS = "own_password"
 
     fun enabled(ctx: Context): Boolean =
         ctx.getSharedPreferences(P, Context.MODE_PRIVATE).getBoolean(K_ON, true)
@@ -28,5 +30,20 @@ object RastreoPrefs {
             .putString(K_USER, user)
             .putString(K_PASS, password)
             .apply()
+    }
+
+    // Cuenta propia de este celular (con la que reporta su ubicacion)
+    fun ownUser(ctx: Context): String =
+        ctx.getSharedPreferences(P, Context.MODE_PRIVATE).getString(K_OWN_USER, "") ?: ""
+
+    fun ownPass(ctx: Context): String =
+        ctx.getSharedPreferences(P, Context.MODE_PRIVATE).getString(K_OWN_PASS, "") ?: ""
+
+    fun setOwnUser(ctx: Context, user: String) {
+        ctx.getSharedPreferences(P, Context.MODE_PRIVATE).edit().putString(K_OWN_USER, user).apply()
+    }
+
+    fun setOwnPass(ctx: Context, password: String) {
+        ctx.getSharedPreferences(P, Context.MODE_PRIVATE).edit().putString(K_OWN_PASS, password).apply()
     }
 }

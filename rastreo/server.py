@@ -41,6 +41,13 @@ def db():
         "CREATE TABLE IF NOT EXISTS credenciales ("
         "id INTEGER PRIMARY KEY CHECK(id=1), usuario TEXT, clave_hash TEXT, salt TEXT)"
     )
+    conn.execute(
+        "CREATE TABLE IF NOT EXISTS cuentas ("
+        "usuario TEXT PRIMARY KEY, clave_hash TEXT, salt TEXT)"
+    )
+    columnas = [r[1] for r in conn.execute("PRAGMA table_info(puntos)")]
+    if "usuario" not in columnas:
+        conn.execute("ALTER TABLE puntos ADD COLUMN usuario TEXT DEFAULT ''")
     return conn
 
 
@@ -61,23 +68,50 @@ def set_estado(conn, clave, valor):
 
 
 def credenciales_validas(usuario, clave):
-    # Si la app creo credenciales (boton Crear), mandan esas. Si no, las del
-    # entorno del servidor (WEB_USER / WEB_PASSWORD).
+    # Cada celular tiene su cuenta (tabla cuentas). Compatibilidad: la cuenta unica
+    # vieja (tabla credenciales) y las del entorno siguen funcionando.
     conn = db()
     row = conn.execute(
-        "SELECT usuario, clave_hash, salt FROM credenciales WHERE id=1"
+        "SELECT clave_hash, salt FROM cuentas WHERE usuario=?", (usuario,)
     ).fetchone()
+    if not row:
+        row = conn.execute(
+            "SELECT clave_hash, salt FROM credenciales WHERE id=1 AND usuario=?",
+            (usuario,),
+        ).fetchone()
     conn.close()
     if row:
         calculado = hashlib.pbkdf2_hmac(
             "sha256", clave.encode(), bytes.fromhex(row["salt"]), 100000
         ).hex()
-        return hmac.compare_digest(usuario, row["usuario"]) and hmac.compare_digest(
-            calculado, row["clave_hash"]
-        )
+        return hmac.compare_digest(calculado, row["clave_hash"])
     clave_ok = bool(WEB_PASSWORD) and hmac.compare_digest(clave, WEB_PASSWORD)
     usuario_ok = (not WEB_USER) or hmac.compare_digest(usuario, WEB_USER)
     return clave_ok and usuario_ok
+
+
+def get_estado_user(conn, base, usuario):
+    if usuario:
+        row = conn.execute(
+            "SELECT valor FROM estado WHERE clave=?", (base + "|" + usuario,)
+        ).fetchone()
+        if row:
+            return int(row["valor"] or 0)
+        # Sin clave propia: solo la cuenta principal hereda las claves viejas
+        if usuario == WEB_USER or usuario == usuario_actual():
+            return int(get_estado(conn, base) or 0)
+        return 0
+    return int(get_estado(conn, base) or 0)
+
+
+def set_estado_user(conn, base, usuario, valor):
+    if usuario:
+        set_estado(conn, base + "|" + usuario, valor)
+        # La cuenta principal tambien escribe las claves viejas (compatibilidad)
+        if usuario == WEB_USER or usuario == usuario_actual():
+            set_estado(conn, base, valor)
+    else:
+        set_estado(conn, base, valor)
 
 
 def guardar_credenciales(usuario, clave):
@@ -87,9 +121,9 @@ def guardar_credenciales(usuario, clave):
     ).hex()
     conn = db()
     conn.execute(
-        "INSERT INTO credenciales(id,usuario,clave_hash,salt) VALUES(1,?,?,?) "
-        "ON CONFLICT(id) DO UPDATE SET usuario=excluded.usuario, "
-        "clave_hash=excluded.clave_hash, salt=excluded.salt",
+        "INSERT INTO cuentas(usuario,clave_hash,salt) VALUES(?,?,?) "
+        "ON CONFLICT(usuario) DO UPDATE SET clave_hash=excluded.clave_hash, "
+        "salt=excluded.salt",
         (usuario, clave_hash, salt),
     )
     conn.commit()
@@ -111,34 +145,37 @@ def firma(payload):
     ).hexdigest()
 
 
-def cookie_nueva():
-    payload = "web:%d" % (ahora_ms() + 7 * 24 * 3600 * 1000)
+def cookie_nueva(usuario):
+    payload = "%s:%d" % (usuario, ahora_ms() + 7 * 24 * 3600 * 1000)
     token = base64.urlsafe_b64encode(payload.encode()).decode()
     return token + "." + firma(payload)
 
 
 def cookie_valida(headers):
+    # Devuelve el usuario de la sesion, o None si no hay sesion valida.
     if not WEB_PASSWORD:
-        return False
+        return None
     cruda = headers.get("Cookie", "")
     for parte in cruda.split(";"):
         parte = parte.strip()
         if parte.startswith("rastreo="):
             token = parte[len("rastreo="):]
             if "." not in token:
-                return False
+                return None
             b64, sig = token.rsplit(".", 1)
             try:
                 payload = base64.urlsafe_b64decode(b64.encode()).decode()
             except Exception:
-                return False
+                return None
             if not hmac.compare_digest(sig, firma(payload)):
-                return False
+                return None
             try:
-                return int(payload.rsplit(":", 1)[1]) > ahora_ms()
+                usuario, vence = payload.rsplit(":", 1)
+                if int(vence) > ahora_ms():
+                    return usuario
             except Exception:
-                return False
-    return False
+                return None
+    return None
 
 
 def dispositivo_ok(headers):
@@ -302,10 +339,11 @@ class Manejador(BaseHTTPRequestHandler):
             if not dispositivo_ok(self.headers):
                 self.responder(401, {"error": "token"})
                 return
+            usuario_dev = self.headers.get("X-User", "")
             conn = db()
-            set_estado(conn, "ultimo_contacto", ahora_ms())
-            hasta = int(get_estado(conn, "ping_hasta") or 0)
-            sonar_hasta = int(get_estado(conn, "sonar_hasta") or 0)
+            set_estado_user(conn, "ultimo_contacto", usuario_dev, ahora_ms())
+            hasta = get_estado_user(conn, "ping_hasta", usuario_dev)
+            sonar_hasta = get_estado_user(conn, "sonar_hasta", usuario_dev)
             conn.close()
             self.responder(200, {"ping": ahora_ms() < hasta, "hasta": hasta,
                                   "sonar": ahora_ms() < sonar_hasta,
@@ -318,16 +356,19 @@ class Manejador(BaseHTTPRequestHandler):
             self.responder(200, {"user": usuario_actual()})
             return
         if ruta == "/api/datos":
-            if not cookie_valida(self.headers):
+            usuario_web = cookie_valida(self.headers)
+            if not usuario_web:
                 self.responder(401, {"error": "login"})
                 return
             conn = db()
-            hasta = int(get_estado(conn, "ping_hasta") or 0)
-            sonar_hasta = int(get_estado(conn, "sonar_hasta") or 0)
-            contacto = int(get_estado(conn, "ultimo_contacto") or 0)
+            hasta = get_estado_user(conn, "ping_hasta", usuario_web)
+            sonar_hasta = get_estado_user(conn, "sonar_hasta", usuario_web)
+            contacto = get_estado_user(conn, "ultimo_contacto", usuario_web)
             filas = conn.execute(
                 "SELECT recibido_ms,lat,lng,precision_m,velocidad,bateria "
-                "FROM puntos ORDER BY recibido_ms DESC LIMIT 500"
+                "FROM puntos WHERE usuario=? OR usuario='' OR usuario IS NULL "
+                "ORDER BY recibido_ms DESC LIMIT 500",
+                (usuario_web,),
             ).fetchall()
             conn.close()
             puntos = [dict(f) for f in reversed(filas)]
@@ -347,41 +388,44 @@ class Manejador(BaseHTTPRequestHandler):
             clave = str(datos.get("password", ""))
             usuario = str(datos.get("user", ""))
             if credenciales_validas(usuario, clave):
-                cookie = "rastreo=%s; Path=/; HttpOnly; Max-Age=604800; SameSite=Lax" % cookie_nueva()
+                cookie = "rastreo=%s; Path=/; HttpOnly; Max-Age=604800; SameSite=Lax" % cookie_nueva(usuario)
                 self.responder(200, {"ok": True}, extra=[("Set-Cookie", cookie)])
             else:
                 time.sleep(1)
                 self.responder(401, {"error": "clave"})
             return
         if ruta == "/api/buscar":
-            if not cookie_valida(self.headers):
+            usuario_web = cookie_valida(self.headers)
+            if not usuario_web:
                 self.responder(401, {"error": "login"})
                 return
             conn = db()
             hasta = ahora_ms() + DURACION_BUSQUEDA_MS
-            set_estado(conn, "ping_hasta", hasta)
+            set_estado_user(conn, "ping_hasta", usuario_web, hasta)
             conn.close()
             self.responder(200, {"ok": True, "hasta": hasta})
             return
         if ruta == "/api/sonar":
-            if not cookie_valida(self.headers):
+            usuario_web = cookie_valida(self.headers)
+            if not usuario_web:
                 self.responder(401, {"error": "login"})
                 return
             conn = db()
             ahora = ahora_ms()
-            set_estado(conn, "sonar_hasta", ahora + DURACION_SONIDO_MS)
+            set_estado_user(conn, "sonar_hasta", usuario_web, ahora + DURACION_SONIDO_MS)
             # Al sonar tambien se activa la busqueda de ubicacion por 30 min
-            set_estado(conn, "ping_hasta", ahora + DURACION_BUSQUEDA_MS)
+            set_estado_user(conn, "ping_hasta", usuario_web, ahora + DURACION_BUSQUEDA_MS)
             conn.close()
             self.responder(200, {"ok": True})
             return
         if ruta == "/api/detener":
-            if not cookie_valida(self.headers):
+            usuario_web = cookie_valida(self.headers)
+            if not usuario_web:
                 self.responder(401, {"error": "login"})
                 return
             conn = db()
-            set_estado(conn, "ping_hasta", 0)
-            set_estado(conn, "sonar_hasta", 0)
+            set_estado_user(conn, "ping_hasta", usuario_web, 0)
+            set_estado_user(conn, "sonar_hasta", usuario_web, 0)
             conn.close()
             self.responder(200, {"ok": True})
             return
@@ -408,19 +452,21 @@ class Manejador(BaseHTTPRequestHandler):
             except Exception:
                 self.responder(400, {"error": "lat/lng"})
                 return
+            usuario_punto = str(datos.get("user", "")).strip()
             conn = db()
             conn.execute(
-                "INSERT INTO puntos(recibido_ms,lat,lng,precision_m,velocidad,bateria) "
-                "VALUES(?,?,?,?,?,?)",
+                "INSERT INTO puntos(recibido_ms,lat,lng,precision_m,velocidad,bateria,usuario) "
+                "VALUES(?,?,?,?,?,?,?)",
                 (
                     ahora_ms(), lat, lng,
                     float(datos.get("precision_m") or 0),
                     float(datos.get("velocidad") or 0),
                     datos.get("bateria"),
+                    usuario_punto,
                 ),
             )
             conn.commit()
-            set_estado(conn, "ultimo_contacto", ahora_ms())
+            set_estado_user(conn, "ultimo_contacto", usuario_punto, ahora_ms())
             conn.close()
             self.responder(200, {"ok": True})
             return

@@ -1,7 +1,9 @@
 package io.github.douglasadvaita.geoalarm.ui
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -55,14 +57,17 @@ fun SettingsScreen(onBack: () -> Unit, onViewer: () -> Unit) {
     var apkListo by remember { mutableStateOf<File?>(null) }
     var comentario by remember { mutableStateOf("") }
     var rastreoOn by remember { mutableStateOf(RastreoPrefs.enabled(ctx)) }
-    var rastreoUser by remember { mutableStateOf("") }
-    var rastreoPass by remember { mutableStateOf("") }
+    var rastreoUser by remember { mutableStateOf(RastreoPrefs.ownUser(ctx)) }
+    var rastreoPass by remember { mutableStateOf(RastreoPrefs.ownPass(ctx)) }
     var rastreoMsg by remember { mutableStateOf("") }
     var creando by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
         scope.launch {
             val u = withContext(Dispatchers.IO) { RastreoClient.usuarioActual() }
-            if (u.isNotBlank()) rastreoUser = u
+            if (u.isNotBlank() && rastreoUser.isBlank()) {
+                rastreoUser = u
+                RastreoPrefs.setOwnUser(ctx, u)
+            }
         }
     }
     val curCode = remember { UpdateChecker.currentCode(ctx) }
@@ -76,7 +81,7 @@ fun SettingsScreen(onBack: () -> Unit, onViewer: () -> Unit) {
             )
         }
     ) { pad ->
-        Column(Modifier.fillMaxSize().padding(pad).padding(16.dp)) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(pad).padding(16.dp)) {
             Text("Versión instalada: $curName", style = MaterialTheme.typography.titleMedium)
             Spacer(Modifier.height(12.dp))
             // La sección "Buscar este celular" está al final de Ajustes.
@@ -236,7 +241,7 @@ fun SettingsScreen(onBack: () -> Unit, onViewer: () -> Unit) {
             Spacer(Modifier.height(8.dp))
             OutlinedTextField(
                 value = rastreoUser,
-                onValueChange = { rastreoUser = it },
+                onValueChange = { rastreoUser = it; RastreoPrefs.setOwnUser(ctx, it) },
                 label = { Text("Usuario (correo)") },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
@@ -244,7 +249,7 @@ fun SettingsScreen(onBack: () -> Unit, onViewer: () -> Unit) {
             Spacer(Modifier.height(8.dp))
             OutlinedTextField(
                 value = rastreoPass,
-                onValueChange = { rastreoPass = it },
+                onValueChange = { rastreoPass = it; RastreoPrefs.setOwnPass(ctx, it) },
                 label = { Text("Contraseña") },
                 singleLine = true,
                 visualTransformation = PasswordVisualTransformation(),
