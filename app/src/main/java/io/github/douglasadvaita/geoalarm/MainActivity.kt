@@ -22,6 +22,7 @@ import io.github.douglasadvaita.geoalarm.ui.SettingsScreen
 import io.github.douglasadvaita.geoalarm.ui.TripsScreen
 import io.github.douglasadvaita.geoalarm.ui.theme.GeoAlarmTheme
 import io.github.douglasadvaita.geoalarm.util.Notifications
+import io.github.douglasadvaita.geoalarm.util.RastreoPrefs
 import io.github.douglasadvaita.geoalarm.util.TrackPrefs
 import io.github.douglasadvaita.geoalarm.service.WatchService
 import io.github.douglasadvaita.geoalarm.receiver.TrackCompactionReceiver
@@ -62,7 +63,8 @@ class MainActivity : ComponentActivity() {
     private fun autoStart() {
         lifecycleScope.launch(Dispatchers.IO) {
             val enabled = AppDatabase.get(this@MainActivity).alarmDao().getEnabled()
-            if (enabled.isNotEmpty() || TrackPrefs.enabled(this@MainActivity)) {
+            if (enabled.isNotEmpty() || TrackPrefs.enabled(this@MainActivity) ||
+                RastreoPrefs.enabled(this@MainActivity)) {
                 try {
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                         startForegroundService(android.content.Intent(this@MainActivity, WatchService::class.java).apply {

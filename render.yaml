@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: geoalarm-rastreo
+    env: python
+    plan: free
+    rootDir: rastreo
+    buildCommand: pip install -r requirements.txt
+    startCommand: python server.py
+    envVars:
+      # sync: false = las claves se cargan a mano en el panel de Render y
+      # NO quedan escritas en el repo.
+      - key: WEB_PASSWORD
+        sync: false
+      - key: DEVICE_TOKEN
+        sync: false

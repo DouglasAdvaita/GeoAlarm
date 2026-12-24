@@ -16,6 +16,10 @@ local.properties
 
 # F0 - agregado 28/09/2026
 *.bak
+*.bak.1
+*.bak.2
 *.apk
 *.aab
 /.idea/
+rastreo/rastreo.db
+rastreo/__pycache__/

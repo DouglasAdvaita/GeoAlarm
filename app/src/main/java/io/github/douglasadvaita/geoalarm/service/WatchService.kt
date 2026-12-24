@@ -9,6 +9,7 @@ import android.content.IntentFilter
 import android.content.pm.ServiceInfo
 import android.location.Location
 import android.location.LocationManager
+import android.os.BatteryManager
 import android.os.Build
 import android.os.IBinder
 import android.os.Looper
@@ -27,14 +28,21 @@ import io.github.douglasadvaita.geoalarm.data.AppDatabase
 import io.github.douglasadvaita.geoalarm.data.TrackArrival
 import io.github.douglasadvaita.geoalarm.ui.AlarmRingActivity
 import io.github.douglasadvaita.geoalarm.util.Notifications
+import io.github.douglasadvaita.geoalarm.util.RastreoClient
+import io.github.douglasadvaita.geoalarm.util.RastreoPrefs
 import io.github.douglasadvaita.geoalarm.util.TrackPrefs
 import io.github.douglasadvaita.geoalarm.receiver.TrackCompactionReceiver
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.suspendCancellableCoroutine
 import java.util.Calendar
+import kotlin.coroutines.resume
 import kotlin.math.roundToInt
 
 class WatchService : Service() {
@@ -71,6 +79,7 @@ class WatchService : Service() {
     private var recorder: TrackRecorder? = null
     private var trackBand = 1
     private var lastBandMs = 0L
+    private var rastreoJob: Job? = null
 
     private val fused by lazy { LocationServices.getFusedLocationProviderClient(this) }
 
@@ -198,14 +207,53 @@ class WatchService : Service() {
                 }
             }
             watching = dao.getEnabled()
-            WatchState.update(watching.isNotEmpty() || tracking, watching.size)
-            if (watching.isEmpty() && !tracking) {
+            val rastreoOn = RastreoPrefs.enabled(this@WatchService)
+            WatchState.update(watching.isNotEmpty() || tracking || rastreoOn, watching.size)
+            if (watching.isEmpty() && !tracking && !rastreoOn) {
                 stopWatching()
                 return@launch
             }
             refreshGpsState()
             applyLocationRequest()
+            if (rastreoOn) iniciarRastreo()
         }
+    }
+
+    // Rastreo a pedido: pregunta cada minuto si la web pidio buscar el celular.
+    // Sin pedido no manda ubicacion. Con pedido, manda un punto por minuto.
+    private fun iniciarRastreo() {
+        if (rastreoJob?.isActive == true) return
+        rastreoJob = scope.launch {
+            while (isActive) {
+                if (!RastreoPrefs.enabled(this@WatchService)) break
+                if (RastreoClient.hayPedido()) mandarPuntoRastreo()
+                delay(60_000L)
+            }
+        }
+    }
+
+    private suspend fun ubicacionActual(): Location? =
+        suspendCancellableCoroutine { cont ->
+            try {
+                fused.getCurrentLocation(Priority.PRIORITY_HIGH_ACCURACY, null)
+                    .addOnSuccessListener { loc -> if (cont.isActive) cont.resume(loc) }
+                    .addOnFailureListener { if (cont.isActive) cont.resume(null) }
+            } catch (_: Exception) {
+                if (cont.isActive) cont.resume(null)
+            }
+        }
+
+    private suspend fun mandarPuntoRastreo() {
+        val loc = ubicacionActual() ?: return
+        val bm = getSystemService(BATTERY_SERVICE) as? BatteryManager
+        val bateria = bm?.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY) ?: -1
+        RastreoClient.mandarPunto(
+            lat = loc.latitude,
+            lng = loc.longitude,
+            precisionM = if (loc.hasAccuracy()) loc.accuracy else 0f,
+            velocidad = if (loc.hasSpeed()) loc.speed else 0f,
+            bateria = bateria
+        )
     }
 
     // Intervalo según alarmas activas y velocidad (más seguido cuanto más rápido)
@@ -442,6 +490,8 @@ class WatchService : Service() {
     }
 
     private fun stopWatching() {
+        rastreoJob?.cancel()
+        rastreoJob = null
         recorder?.stop()
         recorder = null
         tracking = false
