@@ -50,6 +50,9 @@ interface TrackDao {
     @Insert
     suspend fun insertTrot(trot: TrotSession)
 
+    @Query("SELECT DISTINCT dayKey FROM track_points ORDER BY dayKey")
+    suspend fun pointDays(): List<Int>
+
     @Query("DELETE FROM track_points WHERE dayKey = :dayKey")
     suspend fun deletePoints(dayKey: Int)
 }

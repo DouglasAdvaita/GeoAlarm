@@ -47,4 +47,16 @@ object TrackCompactor {
         val previous = java.time.LocalDate.now().minusDays(1)
         compactDay(context, TrackDates.dayKey(previous))
     }
+
+    // Compacta cualquier dia con puntos que haya quedado sin compactar
+    // (p. ej. si el aviso de las 05:00 no corrio). Sin esto, el dia no
+    // aparece en Recorridos aunque los puntos esten guardados.
+    suspend fun compactMissingDays(context: Context) {
+        val dao = AppDatabase.get(context.applicationContext).trackDao()
+        val today = TrackDates.dayKey(System.currentTimeMillis())
+        for (day in dao.pointDays()) {
+            if (dao.getDay(day) != null) continue
+            compactDay(context, day, deleteRaw = day != today)
+        }
+    }
 }

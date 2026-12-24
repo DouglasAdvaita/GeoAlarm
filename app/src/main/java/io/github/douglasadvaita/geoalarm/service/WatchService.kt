@@ -71,6 +71,9 @@ class WatchService : Service() {
     private val wasOutside = mutableMapOf<Long, Boolean>()
     // Movimiento real detectado mientras estaba fuera: evita disparar por estar parado en el destino
     private val hasMoved = mutableMapOf<Long, Boolean>()
+    // Puntos seguidos dentro del radio: exige 2 para disparar (un solo punto
+    // malo bajo techo puede caer justo en el destino y sonar en casa)
+    private val insideStreak = mutableMapOf<Long, Int>()
     private var gpsOffNotified = false
     private var providersReceiver: BroadcastReceiver? = null
 
@@ -216,6 +219,9 @@ class WatchService : Service() {
             refreshGpsState()
             applyLocationRequest()
             if (rastreoOn) iniciarRastreo()
+            // Dias sin compactar (p. ej. ayer): los puntos quedan guardados
+            // pero Recorridos no los muestra hasta compactarlos.
+            try { TrackCompactor.compactMissingDays(this@WatchService) } catch (_: Exception) {}
         }
     }
 
@@ -279,6 +285,9 @@ class WatchService : Service() {
 
     private fun checkTriggers(loc: Location) {
         scope.launch {
+            // Punto con error enorme (bajo techo): no sirve para disparar ni
+            // para marcar salida/entrada; un salto asi puede caer en un destino.
+            if (loc.hasAccuracy() && loc.accuracy > 150f) return@launch
             val now = System.currentTimeMillis()
             val dao = AppDatabase.get(this@WatchService).alarmDao()
             for (a in watching.toList()) {
@@ -304,6 +313,7 @@ class WatchService : Service() {
                 }
                 if (outside) {
                     wasOutside[a.id] = true
+                    insideStreak[a.id] = 0
                     if (moving) hasMoved[a.id] = true
                     continue
                 }
@@ -316,6 +326,9 @@ class WatchService : Service() {
                     // Sin movimiento real previo: no disparar (estaba parado en el destino)
                     continue
                 }
+                val streak = (insideStreak[a.id] ?: 0) + 1
+                insideStreak[a.id] = streak
+                if (streak < 2) continue
                 fire(a, dist, loc)
                 // No se deshabilita: pasa a descansar hasta mañana 06:00
                 val updated = a.copy(snoozedUntil = nextMorning6am())
@@ -323,6 +336,7 @@ class WatchService : Service() {
                 watching = watching.map { if (it.id == a.id) updated else it }
                 wasOutside[a.id] = false
                 hasMoved[a.id] = false
+                insideStreak[a.id] = 0
                 WatchState.update(true, watching.size)
                 break
             }
