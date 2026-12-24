@@ -8,7 +8,7 @@ import java.net.URL
 // Cliente minimo del servidor de rastreo (sin librerias nuevas).
 // BASE_URL se actualiza cuando el link publico cambie (Render o tunel nuevo).
 object RastreoClient {
-    const val BASE_URL = "https://biggest-stats-characteristic-treasures.trycloudflare.com"
+    const val BASE_URL = "https://geoalarmuy.onrender.com"
     const val DEVICE_TOKEN = "Rqs36jCLAN8rVHXbZLl7Q_UijpaDYHZX"
 
     // true = hay busqueda pedida desde la web (resto: false, tambien ante error)
