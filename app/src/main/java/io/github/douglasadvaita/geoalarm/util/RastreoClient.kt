@@ -11,6 +11,27 @@ object RastreoClient {
     const val BASE_URL = "https://geoalarmuy.onrender.com"
     const val DEVICE_TOKEN = "Rqs36jCLAN8rVHXbZLl7Q_UijpaDYHZX"
 
+    data class Estado(val ping: Boolean, val sonar: Boolean)
+
+    fun estado(): Estado {
+        return try {
+            val conn = (URL("$BASE_URL/api/estado").openConnection() as HttpURLConnection).apply {
+                connectTimeout = 10_000
+                readTimeout = 10_000
+                setRequestProperty("X-Device-Token", DEVICE_TOKEN)
+            }
+            val ok = conn.responseCode == 200
+            val texto = if (ok) conn.inputStream.bufferedReader().use { it.readText() } else ""
+            conn.disconnect()
+            if (ok && texto.isNotBlank()) {
+                val j = JSONObject(texto)
+                Estado(j.optBoolean("ping", false), j.optBoolean("sonar", false))
+            } else Estado(false, false)
+        } catch (_: Exception) {
+            Estado(false, false)
+        }
+    }
+
     // true = hay busqueda pedida desde la web (resto: false, tambien ante error)
     fun hayPedido(): Boolean {
         return try {

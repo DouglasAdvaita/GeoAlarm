@@ -7,11 +7,26 @@ import android.content.Context
 object RastreoPrefs {
     private const val P = "rastreo_prefs"
     private const val K_ON = "enabled"
+    private const val K_USER = "user"
+    private const val K_PASS = "password"
 
     fun enabled(ctx: Context): Boolean =
         ctx.getSharedPreferences(P, Context.MODE_PRIVATE).getBoolean(K_ON, true)
 
     fun setEnabled(ctx: Context, on: Boolean) {
         ctx.getSharedPreferences(P, Context.MODE_PRIVATE).edit().putBoolean(K_ON, on).apply()
+    }
+
+    fun user(ctx: Context): String =
+        ctx.getSharedPreferences(P, Context.MODE_PRIVATE).getString(K_USER, "") ?: ""
+
+    fun password(ctx: Context): String =
+        ctx.getSharedPreferences(P, Context.MODE_PRIVATE).getString(K_PASS, "") ?: ""
+
+    fun setCredenciales(ctx: Context, user: String, password: String) {
+        ctx.getSharedPreferences(P, Context.MODE_PRIVATE).edit()
+            .putString(K_USER, user)
+            .putString(K_PASS, password)
+            .apply()
     }
 }

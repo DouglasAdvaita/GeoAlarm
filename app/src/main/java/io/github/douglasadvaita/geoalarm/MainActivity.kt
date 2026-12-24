@@ -20,6 +20,7 @@ import io.github.douglasadvaita.geoalarm.ui.HistoryScreen
 import io.github.douglasadvaita.geoalarm.ui.ListScreen
 import io.github.douglasadvaita.geoalarm.ui.SettingsScreen
 import io.github.douglasadvaita.geoalarm.ui.TripsScreen
+import io.github.douglasadvaita.geoalarm.ui.UbicacionScreen
 import io.github.douglasadvaita.geoalarm.ui.theme.GeoAlarmTheme
 import io.github.douglasadvaita.geoalarm.util.Notifications
 import io.github.douglasadvaita.geoalarm.util.RastreoPrefs
@@ -104,10 +105,14 @@ fun AppNav(vm: AlarmViewModel) {
                 onMap = { nav.navigate("allmap") },
                 onTrips = { nav.navigate("trips") },
                 onHistory = { nav.navigate("history") },
+                onViewer = { nav.navigate("viewer") },
                 onSettings = { nav.navigate("settings") })
         }
         composable("settings") {
             SettingsScreen(onBack = { nav.popBackStack() })
+        }
+        composable("viewer") {
+            UbicacionScreen(onBack = { nav.popBackStack() })
         }
         composable("allmap") {
             AllMapScreen(vm, onBack = { nav.popBackStack() })

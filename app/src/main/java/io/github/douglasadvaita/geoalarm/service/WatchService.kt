@@ -9,6 +9,8 @@ import android.content.IntentFilter
 import android.content.pm.ServiceInfo
 import android.location.Location
 import android.location.LocationManager
+import android.media.AudioManager
+import android.media.ToneGenerator
 import android.os.BatteryManager
 import android.os.Build
 import android.os.IBinder
@@ -83,6 +85,7 @@ class WatchService : Service() {
     private var trackBand = 1
     private var lastBandMs = 0L
     private var rastreoJob: Job? = null
+    private var sonidoJob: Job? = null
 
     private val fused by lazy { LocationServices.getFusedLocationProviderClient(this) }
 
@@ -232,8 +235,29 @@ class WatchService : Service() {
         rastreoJob = scope.launch {
             while (isActive) {
                 if (!RastreoPrefs.enabled(this@WatchService)) break
-                if (RastreoClient.hayPedido()) mandarPuntoRastreo()
+                val est = RastreoClient.estado()
+                if (est.ping) mandarPuntoRastreo()
+                if (est.sonar) iniciarSonido()
                 delay(60_000L)
+            }
+        }
+    }
+
+    // Pitido corto cada segundo mientras la web lo pida (30-60 s de demora
+    // maxima: el rastreo pregunta cada minuto). Corta solo al tocar Detener
+    // en la pagina o al vencer el tiempo pedido (5 min del lado servidor).
+    private fun iniciarSonido() {
+        if (sonidoJob?.isActive == true) return
+        sonidoJob = scope.launch {
+            val tg = ToneGenerator(AudioManager.STREAM_ALARM, 60)
+            try {
+                while (isActive) {
+                    if (!RastreoClient.estado().sonar) break
+                    try { tg.startTone(ToneGenerator.TONE_PROP_BEEP, 180) } catch (_: Exception) {}
+                    delay(1_000L)
+                }
+            } finally {
+                try { tg.release() } catch (_: Exception) {}
             }
         }
     }
@@ -504,6 +528,8 @@ class WatchService : Service() {
     }
 
     private fun stopWatching() {
+        sonidoJob?.cancel()
+        sonidoJob = null
         rastreoJob?.cancel()
         rastreoJob = null
         recorder?.stop()

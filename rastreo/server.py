@@ -19,6 +19,7 @@ WEB_USER = os.environ.get("WEB_USER", "")
 DEVICE_TOKEN = os.environ.get("DEVICE_TOKEN", "")
 PORT = int(os.environ.get("PORT", "8788"))
 DURACION_BUSQUEDA_MS = 30 * 60 * 1000
+DURACION_SONIDO_MS = 5 * 60 * 1000
 
 
 def ahora_ms():
@@ -173,6 +174,7 @@ PAGINA = r"""<!doctype html>
 <header><h1>GeoAlarm - ubicar celular</h1>
 <div id="zonaBotones" style="display:none">
  <button id="btnBuscar">Buscar ahora (30 min)</button>
+ <button id="btnSonar">Que suene cada segundo</button>
  <button id="btnDetener" class="sec">Detener busqueda</button>
 </div></header>
 <div id="login" class="tarjeta">
@@ -249,6 +251,9 @@ document.getElementById("btnEntrar").onclick=async()=>{
 document.getElementById("btnBuscar").onclick=async()=>{
  await fetch("/api/buscar",{method:"POST"}); cargar();
 };
+document.getElementById("btnSonar").onclick=async()=>{
+ await fetch("/api/sonar",{method:"POST"}); cargar();
+};
 document.getElementById("btnDetener").onclick=async()=>{
  await fetch("/api/detener",{method:"POST"}); cargar();
 };
@@ -301,8 +306,11 @@ class Manejador(BaseHTTPRequestHandler):
             conn = db()
             set_estado(conn, "ultimo_contacto", ahora_ms())
             hasta = int(get_estado(conn, "ping_hasta") or 0)
+            sonar_hasta = int(get_estado(conn, "sonar_hasta") or 0)
             conn.close()
-            self.responder(200, {"ping": ahora_ms() < hasta, "hasta": hasta})
+            self.responder(200, {"ping": ahora_ms() < hasta, "hasta": hasta,
+                                  "sonar": ahora_ms() < sonar_hasta,
+                                  "sonar_hasta": sonar_hasta})
             return
         if ruta == "/api/credenciales":
             if not dispositivo_ok(self.headers):
@@ -316,6 +324,7 @@ class Manejador(BaseHTTPRequestHandler):
                 return
             conn = db()
             hasta = int(get_estado(conn, "ping_hasta") or 0)
+            sonar_hasta = int(get_estado(conn, "sonar_hasta") or 0)
             contacto = int(get_estado(conn, "ultimo_contacto") or 0)
             filas = conn.execute(
                 "SELECT recibido_ms,lat,lng,precision_m,velocidad,bateria "
@@ -325,6 +334,7 @@ class Manejador(BaseHTTPRequestHandler):
             puntos = [dict(f) for f in reversed(filas)]
             self.responder(200, {
                 "ping_hasta": hasta,
+                "sonar_hasta": sonar_hasta,
                 "ultimo_contacto": contacto,
                 "puntos": puntos,
             })
@@ -354,12 +364,25 @@ class Manejador(BaseHTTPRequestHandler):
             conn.close()
             self.responder(200, {"ok": True, "hasta": hasta})
             return
+        if ruta == "/api/sonar":
+            if not cookie_valida(self.headers):
+                self.responder(401, {"error": "login"})
+                return
+            conn = db()
+            ahora = ahora_ms()
+            set_estado(conn, "sonar_hasta", ahora + DURACION_SONIDO_MS)
+            # Al sonar tambien se activa la busqueda de ubicacion por 30 min
+            set_estado(conn, "ping_hasta", ahora + DURACION_BUSQUEDA_MS)
+            conn.close()
+            self.responder(200, {"ok": True})
+            return
         if ruta == "/api/detener":
             if not cookie_valida(self.headers):
                 self.responder(401, {"error": "login"})
                 return
             conn = db()
             set_estado(conn, "ping_hasta", 0)
+            set_estado(conn, "sonar_hasta", 0)
             conn.close()
             self.responder(200, {"ok": True})
             return
