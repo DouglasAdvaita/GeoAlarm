@@ -6,6 +6,7 @@ import hashlib
 import hmac
 import json
 import os
+import secrets
 import sqlite3
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -35,6 +36,10 @@ def db():
     conn.execute(
         "CREATE TABLE IF NOT EXISTS estado (clave TEXT PRIMARY KEY, valor TEXT)"
     )
+    conn.execute(
+        "CREATE TABLE IF NOT EXISTS credenciales ("
+        "id INTEGER PRIMARY KEY CHECK(id=1), usuario TEXT, clave_hash TEXT, salt TEXT)"
+    )
     return conn
 
 
@@ -52,6 +57,51 @@ def set_estado(conn, clave, valor):
         (clave, str(valor)),
     )
     conn.commit()
+
+
+def credenciales_validas(usuario, clave):
+    # Si la app creo credenciales (boton Crear), mandan esas. Si no, las del
+    # entorno del servidor (WEB_USER / WEB_PASSWORD).
+    conn = db()
+    row = conn.execute(
+        "SELECT usuario, clave_hash, salt FROM credenciales WHERE id=1"
+    ).fetchone()
+    conn.close()
+    if row:
+        calculado = hashlib.pbkdf2_hmac(
+            "sha256", clave.encode(), bytes.fromhex(row["salt"]), 100000
+        ).hex()
+        return hmac.compare_digest(usuario, row["usuario"]) and hmac.compare_digest(
+            calculado, row["clave_hash"]
+        )
+    clave_ok = bool(WEB_PASSWORD) and hmac.compare_digest(clave, WEB_PASSWORD)
+    usuario_ok = (not WEB_USER) or hmac.compare_digest(usuario, WEB_USER)
+    return clave_ok and usuario_ok
+
+
+def guardar_credenciales(usuario, clave):
+    salt = secrets.token_hex(16)
+    clave_hash = hashlib.pbkdf2_hmac(
+        "sha256", clave.encode(), bytes.fromhex(salt), 100000
+    ).hex()
+    conn = db()
+    conn.execute(
+        "INSERT INTO credenciales(id,usuario,clave_hash,salt) VALUES(1,?,?,?) "
+        "ON CONFLICT(id) DO UPDATE SET usuario=excluded.usuario, "
+        "clave_hash=excluded.clave_hash, salt=excluded.salt",
+        (usuario, clave_hash, salt),
+    )
+    conn.commit()
+    conn.close()
+
+
+def usuario_actual():
+    conn = db()
+    row = conn.execute(
+        "SELECT usuario FROM credenciales WHERE id=1"
+    ).fetchone()
+    conn.close()
+    return row["usuario"] if row else WEB_USER
 
 
 def firma(payload):
@@ -254,6 +304,12 @@ class Manejador(BaseHTTPRequestHandler):
             conn.close()
             self.responder(200, {"ping": ahora_ms() < hasta, "hasta": hasta})
             return
+        if ruta == "/api/credenciales":
+            if not dispositivo_ok(self.headers):
+                self.responder(401, {"error": "token"})
+                return
+            self.responder(200, {"user": usuario_actual()})
+            return
         if ruta == "/api/datos":
             if not cookie_valida(self.headers):
                 self.responder(401, {"error": "login"})
@@ -281,9 +337,7 @@ class Manejador(BaseHTTPRequestHandler):
             datos = self.leer_json()
             clave = str(datos.get("password", ""))
             usuario = str(datos.get("user", ""))
-            clave_ok = bool(WEB_PASSWORD) and hmac.compare_digest(clave, WEB_PASSWORD)
-            usuario_ok = (not WEB_USER) or hmac.compare_digest(usuario, WEB_USER)
-            if clave_ok and usuario_ok:
+            if credenciales_validas(usuario, clave):
                 cookie = "rastreo=%s; Path=/; HttpOnly; Max-Age=604800; SameSite=Lax" % cookie_nueva()
                 self.responder(200, {"ok": True}, extra=[("Set-Cookie", cookie)])
             else:
@@ -308,6 +362,19 @@ class Manejador(BaseHTTPRequestHandler):
             set_estado(conn, "ping_hasta", 0)
             conn.close()
             self.responder(200, {"ok": True})
+            return
+        if ruta == "/api/credenciales":
+            if not dispositivo_ok(self.headers):
+                self.responder(401, {"error": "token"})
+                return
+            datos = self.leer_json()
+            usuario = str(datos.get("user", "")).strip()
+            clave = str(datos.get("password", ""))
+            if not usuario or len(clave) < 4:
+                self.responder(400, {"error": "usuario/clave"})
+                return
+            guardar_credenciales(usuario, clave)
+            self.responder(200, {"ok": True, "user": usuario})
             return
         if ruta == "/api/punto":
             if not dispositivo_ok(self.headers):
