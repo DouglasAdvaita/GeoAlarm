@@ -1,6 +1,7 @@
 package io.github.douglasadvaita.geoalarm.ui
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -14,6 +15,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -27,14 +29,19 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import io.github.douglasadvaita.geoalarm.service.WatchService
+import io.github.douglasadvaita.geoalarm.util.RastreoClient
 import io.github.douglasadvaita.geoalarm.util.RastreoPrefs
 import java.io.File
 import io.github.douglasadvaita.geoalarm.util.ReleaseInfo
 import io.github.douglasadvaita.geoalarm.util.UpdateChecker
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
@@ -48,6 +55,16 @@ fun SettingsScreen(onBack: () -> Unit) {
     var apkListo by remember { mutableStateOf<File?>(null) }
     var comentario by remember { mutableStateOf("") }
     var rastreoOn by remember { mutableStateOf(RastreoPrefs.enabled(ctx)) }
+    var rastreoUser by remember { mutableStateOf("") }
+    var rastreoPass by remember { mutableStateOf("") }
+    var rastreoMsg by remember { mutableStateOf("") }
+    var creando by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        scope.launch {
+            val u = withContext(Dispatchers.IO) { RastreoClient.usuarioActual() }
+            if (u.isNotBlank()) rastreoUser = u
+        }
+    }
     val curCode = remember { UpdateChecker.currentCode(ctx) }
     val curName = remember { UpdateChecker.currentName(ctx) }
 
@@ -64,7 +81,7 @@ fun SettingsScreen(onBack: () -> Unit) {
             Spacer(Modifier.height(12.dp))
             Row(Modifier.fillMaxWidth()) {
                 Text(
-                    "Buscar este celular desde la web",
+                    "Buscar este celular",
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.weight(1f)
                 )
@@ -86,10 +103,55 @@ fun SettingsScreen(onBack: () -> Unit) {
                 )
             }
             Text(
-                "Prende la vigilancia de rastreo: cada minuto pregunta si pediste buscarlo desde la página. " +
-                    "Solo cuando hay pedido manda la ubicación, un punto por minuto durante 30 minutos.",
+                "La ubicación aparece en geoalarm.onrender.com",
                 style = MaterialTheme.typography.bodySmall
             )
+            Spacer(Modifier.height(8.dp))
+            OutlinedTextField(
+                value = rastreoUser,
+                onValueChange = { rastreoUser = it },
+                label = { Text("Usuario (correo)") },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth()
+            )
+            Spacer(Modifier.height(8.dp))
+            OutlinedTextField(
+                value = rastreoPass,
+                onValueChange = { rastreoPass = it },
+                label = { Text("Contraseña") },
+                singleLine = true,
+                visualTransformation = PasswordVisualTransformation(),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                modifier = Modifier.fillMaxWidth()
+            )
+            Spacer(Modifier.height(8.dp))
+            Button(
+                enabled = !creando,
+                onClick = {
+                    if (rastreoUser.isBlank() || rastreoPass.isBlank()) {
+                        rastreoMsg = "Completá el usuario y la contraseña."
+                    } else {
+                        creando = true
+                        scope.launch {
+                            val ok = withContext(Dispatchers.IO) {
+                                RastreoClient.guardarCredenciales(rastreoUser.trim(), rastreoPass)
+                            }
+                            creando = false
+                            rastreoMsg = if (ok)
+                                "Usuario creado: entrá a la página con ese usuario y esa contraseña."
+                            else
+                                "No se pudo crear: revisá la conexión y probá de nuevo."
+                        }
+                    }
+                },
+                modifier = Modifier.fillMaxWidth()
+            ) { Text("Crear") }
+            if (rastreoMsg.isNotEmpty()) {
+                Spacer(Modifier.height(8.dp))
+                Text(rastreoMsg)
+            }
+            Spacer(Modifier.height(12.dp))
+            HorizontalDivider(modifier = Modifier.padding(top = 6.dp))
             Spacer(Modifier.height(12.dp))
             Button(
                 enabled = !busy,

@@ -53,4 +53,43 @@ object RastreoClient {
             false
         }
     }
+
+    fun guardarCredenciales(user: String, password: String): Boolean {
+        return try {
+            val cuerpo = JSONObject().apply {
+                put("user", user)
+                put("password", password)
+            }.toString()
+            val conn = (URL("$BASE_URL/api/credenciales").openConnection() as HttpURLConnection).apply {
+                requestMethod = "POST"
+                doOutput = true
+                connectTimeout = 15_000
+                readTimeout = 15_000
+                setRequestProperty("Content-Type", "application/json")
+                setRequestProperty("X-Device-Token", DEVICE_TOKEN)
+            }
+            OutputStreamWriter(conn.outputStream).use { it.write(cuerpo) }
+            val ok = conn.responseCode == 200
+            conn.disconnect()
+            ok
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    fun usuarioActual(): String {
+        return try {
+            val conn = (URL("$BASE_URL/api/credenciales").openConnection() as HttpURLConnection).apply {
+                connectTimeout = 15_000
+                readTimeout = 15_000
+                setRequestProperty("X-Device-Token", DEVICE_TOKEN)
+            }
+            val ok = conn.responseCode == 200
+            val texto = if (ok) conn.inputStream.bufferedReader().use { it.readText() } else ""
+            conn.disconnect()
+            if (ok && texto.isNotBlank()) JSONObject(texto).optString("user", "") else ""
+        } catch (_: Exception) {
+            ""
+        }
+    }
 }
