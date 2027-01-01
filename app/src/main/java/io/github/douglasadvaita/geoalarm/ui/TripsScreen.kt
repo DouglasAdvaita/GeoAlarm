@@ -165,11 +165,11 @@ fun TripsScreen(onBack: () -> Unit) {
             } ?: emptyList()
         } else emptyList()
     }
-    // El slider recorre solo los tramos con movimiento (los mismos trazos que
-    // dibuja el mapa), salteando las paradas largas del día.
-    val dayTracks = remember(dayPoints) { excursionTracks(dayPoints) }
+    // El slider recorre la excursión: recorta solo el tiempo sin movimiento
+    // anterior al primer viaje y posterior al último; las paradas intermedias cuentan.
+    val dayPath = remember(dayPoints) { excursionPath(dayPoints) }
     var dayFrac by remember(fromKey, mode) { mutableStateOf(1f) }
-    val dayPoint = remember(dayTracks, dayFrac) { pointAtTracks(dayTracks, dayFrac) }
+    val dayPoint = remember(dayPath, dayFrac) { pointAt(dayPath, dayFrac) }
 
     val label = when (mode) {
         ViewMode.DAY -> {
@@ -292,21 +292,21 @@ fun TripsScreen(onBack: () -> Unit) {
             focusLat = dayPoint?.lat,
             focusLng = dayPoint?.lng
         )
-        if (mode == ViewMode.DAY && dayTracks.isNotEmpty()) {
-            val selMs = dayPoint?.atMs ?: dayTracks.last().last().atMs
+        if (mode == ViewMode.DAY && dayPath.isNotEmpty()) {
+            val selMs = dayPoint?.atMs ?: dayPath.last().atMs
             Slider(
                 value = dayFrac,
                 onValueChange = { dayFrac = it },
                 modifier = Modifier.fillMaxWidth()
             )
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(hhmm(dayTracks.first().first().atMs), style = MaterialTheme.typography.labelSmall)
+                Text(hhmm(dayPath.first().atMs), style = MaterialTheme.typography.labelSmall)
                 Text(
                     hhmm(selMs),
                     style = MaterialTheme.typography.bodySmall,
                     fontWeight = FontWeight.Bold
                 )
-                Text(hhmm(dayTracks.last().last().atMs), style = MaterialTheme.typography.labelSmall)
+                Text(hhmm(dayPath.last().atMs), style = MaterialTheme.typography.labelSmall)
             }
         }
         if (days.isNotEmpty()) {
@@ -661,7 +661,9 @@ private fun dayColor(dayKey: Int): Int = when (TrackDates.weekdayOf(dayKey)) {
     DayOfWeek.SUNDAY -> 0xFFFB8C00.toInt()
 }
 
-// Punto del recorrido más cercano a una fracción del día (0 = inicio, 1 = fin).
+// Punto del recorrido en una fracción del tramo (0 = inicio, 1 = fin).
+// Durante una parada sin puntos nuevos, el puntero se queda en el último punto
+// conocido hasta que vuelve a haber movimiento, mostrando la permanencia.
 private fun pointAt(points: List<TrackPoint>, frac: Float): TrackPoint? {
     if (points.isEmpty()) return null
     val a = points.first().atMs
@@ -671,42 +673,23 @@ private fun pointAt(points: List<TrackPoint>, frac: Float): TrackPoint? {
     var lo = 0
     var hi = points.size - 1
     while (lo < hi) {
-        val mid = (lo + hi) / 2
-        if (points[mid].atMs < t) lo = mid + 1 else hi = mid
+        val mid = (lo + hi + 1) / 2
+        if (points[mid].atMs <= t) lo = mid else hi = mid - 1
     }
-    if (lo > 0 && t - points[lo - 1].atMs < points[lo].atMs - t) return points[lo - 1]
     return points[lo]
 }
 
-// Tramos con movimiento del día (caminar, trotar, bici, auto, avión), los mismos
-// que dibuja el mapa. Las paradas largas quedan fuera del slider; si no hay
-// ningún tramo con movimiento, se usa el día completo como antes.
-private fun excursionTracks(points: List<TrackPoint>): List<List<TrackPoint>> {
+// Recorta el día a la excursión: desde el primer tramo con movimiento hasta el
+// último, conservando todo lo intermedio (paradas y permanencias). Si no hay
+// ningún tramo con movimiento, se usa el día completo.
+private fun excursionPath(points: List<TrackPoint>): List<TrackPoint> {
     if (points.size < 2) return emptyList()
-    val runs = TrackModes.runs(points).filter {
-        it.points.size >= 2 && it.points.last().atMs > it.points.first().atMs
-    }
-    if (runs.isEmpty()) return listOf(points)
-    return runs.map { it.points }
-}
-
-// Recorre los tramos con movimiento repartiendo el slider por su duración real:
-// cada tramo ocupa espacio según sus minutos en movimiento, no según las paradas.
-private fun pointAtTracks(tracks: List<List<TrackPoint>>, frac: Float): TrackPoint? {
-    if (tracks.isEmpty()) return null
-    var total = 0L
-    for (t in tracks) total += (t.last().atMs - t.first().atMs).coerceAtLeast(0L)
-    if (total <= 0L) return tracks.last().last()
-    var target = (total * frac.coerceIn(0f, 1f)).toLong()
-    for (i in tracks.indices) {
-        val t = tracks[i]
-        val d = (t.last().atMs - t.first().atMs).coerceAtLeast(0L)
-        if (target <= d || i == tracks.lastIndex) {
-            return pointAt(t, if (d <= 0L) 1f else (target.toFloat() / d).coerceIn(0f, 1f))
-        }
-        target -= d
-    }
-    return tracks.last().last()
+    val runs = TrackModes.runs(points).filter { it.points.size >= 2 }
+    if (runs.isEmpty()) return points
+    val startMs = runs.first().points.first().atMs
+    val endMs = runs.last().points.last().atMs
+    val trimmed = points.filter { it.atMs in startMs..endMs }
+    return if (trimmed.size >= 2) trimmed else points
 }
 
 private fun hhmm(ms: Long): String {
