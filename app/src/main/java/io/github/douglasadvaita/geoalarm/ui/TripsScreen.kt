@@ -287,6 +287,7 @@ fun TripsScreen(onBack: () -> Unit) {
             days = days,
             stays = stays,
             rangeKey = "$fromKey-$toKey",
+            singleDay = mode == ViewMode.DAY && days.size == 1,
             myLat = myLat,
             myLng = myLng,
             focusLat = dayPoint?.lat,
@@ -343,6 +344,7 @@ private fun TripsMap(
     days: List<TrackDay>,
     stays: List<TrackStay>,
     rangeKey: String,
+    singleDay: Boolean = false,
     myLat: Double?,
     myLng: Double?,
     focusLat: Double? = null,
@@ -371,12 +373,14 @@ private fun TripsMap(
             for (d in days) {
                 val pts = TrackCodec.decode(d.startLat, d.startLng, d.startMs, d.encoded)
                 if (pts.size >= 2) {
-                    val color = dayColor(d.dayKey)
-                    // Un trazo por modo (a pie, bici, auto, avión) dentro del mismo día
-                    for (run in TrackModes.runs(pts)) {
+                    // Un trazo por modo (a pie, bici, auto, avión) dentro del mismo día.
+                    // En un solo día, cada tramo entre pausas tiene su propio color.
+                    val runList = TrackModes.runs(pts)
+                    val colors = runColors(runList, singleDay, d.dayKey)
+                    runList.forEachIndexed { idx, run ->
                         mv.overlays.add(Polyline().apply {
                             setPoints(run.points.map { GeoPoint(it.lat, it.lng) })
-                            outlinePaint.color = color
+                            outlinePaint.color = colors[idx]
                             TrackModes.applyStyle(this, run.mode, density)
                         })
                     }
@@ -385,7 +389,7 @@ private fun TripsMap(
                 }
             }
             for (s in stays) {
-                val color = dayColor(s.dayKey)
+                val color = if (singleDay) LEG_COLORS[0] else dayColor(s.dayKey)
                 val rgb = color and 0x00FFFFFF
                 val c = GeoPoint(s.lat, s.lng)
                 all.add(c)
@@ -659,6 +663,40 @@ private fun dayColor(dayKey: Int): Int = when (TrackDates.weekdayOf(dayKey)) {
     DayOfWeek.FRIDAY -> 0xFFF06292.toInt()
     DayOfWeek.SATURDAY -> 0xFF43A047.toInt()
     DayOfWeek.SUNDAY -> 0xFFFB8C00.toInt()
+}
+
+// Colores de los tramos cuando se mira un solo día: sin amarillo ni gris,
+// para distinguir la ida de la vuelta cuando el recorrido se superpone.
+private val LEG_COLORS = intArrayOf(
+    0xFF1E88E5.toInt(), // azul
+    0xFFE53935.toInt(), // rojo
+    0xFF43A047.toInt(), // verde
+    0xFF8E24AA.toInt(), // violeta
+    0xFFF4511E.toInt(), // naranja
+    0xFF00897B.toInt(), // verde azulado
+    0xFFD81B60.toInt(), // magenta
+    0xFF3949AB.toInt()  // índigo
+)
+
+// Una pausa de 10 minutos o más separa un tramo (ida o vuelta) del siguiente.
+private const val PAUSE_MS = 10 * 60_000L
+
+// Color por tramo: en un solo día cada ida o vuelta entre pausas cambia de color;
+// en varios días manda el color del día.
+private fun runColors(runs: List<TrackModes.Run>, singleDay: Boolean, dayKey: Int): List<Int> {
+    val base = dayColor(dayKey)
+    if (!singleDay) return List(runs.size) { base }
+    val out = ArrayList<Int>(runs.size)
+    var leg = 0
+    for (i in runs.indices) {
+        if (i > 0) {
+            val prevEnd = runs[i - 1].points.last().atMs
+            val start = runs[i].points.first().atMs
+            if (start - prevEnd >= PAUSE_MS) leg++
+        }
+        out.add(LEG_COLORS[leg % LEG_COLORS.size])
+    }
+    return out
 }
 
 // Punto del recorrido en una fracción del tramo (0 = inicio, 1 = fin).
