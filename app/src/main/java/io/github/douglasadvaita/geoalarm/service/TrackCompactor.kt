@@ -48,14 +48,14 @@ object TrackCompactor {
         compactDay(context, TrackDates.dayKey(previous))
     }
 
-    // Compacta cualquier dia con puntos que haya quedado sin compactar
-    // (p. ej. si el aviso de las 05:00 no corrio). Sin esto, el dia no
-    // aparece en Recorridos aunque los puntos esten guardados.
+    // Compacta cualquier dia con puntos crudos pendientes, aunque ya tenga
+    // fila compactada (p. ej. si la fila se creo temprano y siguieron entrando
+    // puntos, o si el aviso de las 05:00 no corrio). Sin esto, el dia queda
+    // incompleto o no aparece en Recorridos aunque los puntos esten guardados.
     suspend fun compactMissingDays(context: Context) {
         val dao = AppDatabase.get(context.applicationContext).trackDao()
         val today = TrackDates.dayKey(System.currentTimeMillis())
         for (day in dao.pointDays()) {
-            if (dao.getDay(day) != null) continue
             compactDay(context, day, deleteRaw = day != today)
         }
     }

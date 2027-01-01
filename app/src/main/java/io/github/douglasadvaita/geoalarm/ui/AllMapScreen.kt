@@ -118,7 +118,7 @@ fun AllMapScreen(vm: AlarmViewModel, onBack: () -> Unit) {
                     val me = GeoPoint(myLat!!, myLng!!)
                     mv.overlays.add(Marker(mv).apply {
                         position = me
-                        setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
+                        setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
                         title = "Yo"
                         // Instancia propia del ícono: no tocar el compartido o se tiñen todos los pines
                         icon = ContextCompat.getDrawable(mv.context, org.osmdroid.library.R.drawable.marker_default)?.mutate()?.apply { setTint(0xFFE53935.toInt()) } ?: icon

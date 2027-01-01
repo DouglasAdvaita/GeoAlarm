@@ -4,6 +4,8 @@ import android.Manifest
 import android.content.Context
 import android.graphics.DashPathEffect
 import android.graphics.Paint
+import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.LayerDrawable
 import android.location.Location
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -32,6 +34,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -81,7 +84,9 @@ import org.osmdroid.views.overlay.Marker
 import org.osmdroid.views.overlay.Polygon
 import org.osmdroid.views.overlay.Polyline
 import java.time.DayOfWeek
+import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
 import java.util.Locale
 
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
@@ -91,10 +96,10 @@ fun TripsScreen(onBack: () -> Unit) {
     val dao = remember { AppDatabase.get(ctx).trackDao() }
     val scope = rememberCoroutineScope()
 
-    // Muestra el recorrido de hoy al instante: sin esto, el día recién aparece
-    // recién al día siguiente cuando corre el compactado diario de las 05:00.
+    // Muestra el recorrido de hoy al instante y termina de compactar días
+    // anteriores que hayan quedado con puntos crudos pendientes.
     LaunchedEffect(Unit) {
-        TrackCompactor.compactToday(ctx)
+        TrackCompactor.compactMissingDays(ctx)
     }
 
     val today = LocalDate.now()
@@ -151,6 +156,20 @@ fun TripsScreen(onBack: () -> Unit) {
         .collectAsState(initial = emptyList())
     val stays by remember(fromKey, toKey) { dao.observeStays(fromKey, toKey) }
         .collectAsState(initial = emptyList())
+
+    // En "Hoy" el slider recorre el día y mueve el puntero sobre el recorrido guardado.
+    val dayPoints = remember(days, mode) {
+        if (mode == ViewMode.DAY) {
+            days.firstOrNull()?.let {
+                TrackCodec.decode(it.startLat, it.startLng, it.startMs, it.encoded)
+            } ?: emptyList()
+        } else emptyList()
+    }
+    // El slider recorre solo los tramos con movimiento (los mismos trazos que
+    // dibuja el mapa), salteando las paradas largas del día.
+    val dayTracks = remember(dayPoints) { excursionTracks(dayPoints) }
+    var dayFrac by remember(fromKey, mode) { mutableStateOf(1f) }
+    val dayPoint = remember(dayTracks, dayFrac) { pointAtTracks(dayTracks, dayFrac) }
 
     val label = when (mode) {
         ViewMode.DAY -> {
@@ -216,7 +235,7 @@ fun TripsScreen(onBack: () -> Unit) {
             )
         }
     ) { pad ->
-        Column(Modifier.fillMaxSize().padding(pad).padding(16.dp)) {
+        Column(Modifier.fillMaxSize().padding(pad).padding(16.dp).verticalScroll(rememberScrollState())) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Switch(checked = tracking, onCheckedChange = { toggleTracking(it) })
             Spacer(Modifier.width(8.dp))
@@ -264,13 +283,32 @@ fun TripsScreen(onBack: () -> Unit) {
             }
         }
         TripsMap(
-            modifier = Modifier.fillMaxWidth().height(220.dp),
+            modifier = Modifier.fillMaxWidth().height(330.dp),
             days = days,
             stays = stays,
             rangeKey = "$fromKey-$toKey",
             myLat = myLat,
-            myLng = myLng
+            myLng = myLng,
+            focusLat = dayPoint?.lat,
+            focusLng = dayPoint?.lng
         )
+        if (mode == ViewMode.DAY && dayTracks.isNotEmpty()) {
+            val selMs = dayPoint?.atMs ?: dayTracks.last().last().atMs
+            Slider(
+                value = dayFrac,
+                onValueChange = { dayFrac = it },
+                modifier = Modifier.fillMaxWidth()
+            )
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text(hhmm(dayTracks.first().first().atMs), style = MaterialTheme.typography.labelSmall)
+                Text(
+                    hhmm(selMs),
+                    style = MaterialTheme.typography.bodySmall,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(hhmm(dayTracks.last().last().atMs), style = MaterialTheme.typography.labelSmall)
+            }
+        }
         if (days.isNotEmpty()) {
             Spacer(Modifier.height(6.dp))
             ModeLegendRow()
@@ -300,7 +338,16 @@ private fun LegendChip(d: TrackDay) {
 }
 
 @Composable
-private fun TripsMap(modifier: Modifier, days: List<TrackDay>, stays: List<TrackStay>, rangeKey: String, myLat: Double?, myLng: Double?) {
+private fun TripsMap(
+    modifier: Modifier,
+    days: List<TrackDay>,
+    stays: List<TrackStay>,
+    rangeKey: String,
+    myLat: Double?,
+    myLng: Double?,
+    focusLat: Double? = null,
+    focusLng: Double? = null
+) {
     val fitRef = remember { arrayOf("") }
     var mapView by remember { mutableStateOf<org.osmdroid.views.MapView?>(null) }
     Box(modifier.clipToBounds()) {
@@ -351,29 +398,46 @@ private fun TripsMap(modifier: Modifier, days: List<TrackDay>, stays: List<Track
                 })
                 mv.overlays.add(Marker(mv).apply {
                     position = c
+                    // Misma convención que el resto: el pin indica desde su punta inferior.
+                    setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
                     title = "Permanencia"
                     snippet = "${s.radiusM.toInt()} m de radio"
                 })
             }
-            if (myLat != null && myLng != null) {
-                val me = GeoPoint(myLat!!, myLng!!)
+            val pinLat = focusLat ?: myLat
+            val pinLng = focusLng ?: myLng
+            if (pinLat != null && pinLng != null) {
+                val me = GeoPoint(pinLat, pinLng)
                 all.add(me)
                 mv.overlays.add(Marker(mv).apply {
                     position = me
-                    setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
+                    setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
                     title = "Yo"
-                    // Instancia propia del ícono: no tocar el compartido o se tiñen todos los pines
-                    icon = ContextCompat.getDrawable(mv.context, org.osmdroid.library.R.drawable.marker_default)?.mutate()?.apply { setTint(0xFFE53935.toInt()) } ?: icon
+                    icon = mePin(mv)
                 })
             }
             mv.invalidate()
             val fitKey = "$rangeKey-${days.size}-${stays.size}-${days.firstOrNull()?.endMs ?: 0}"
             if (all.isNotEmpty() && fitRef[0] != fitKey) {
-                fitRef[0] = fitKey
                 mv.post {
+                    // Sin tamaño medido el encuadre sale con zoom absurdo: esperar al layout.
+                    if (mv.width <= 0 || mv.height <= 0) return@post
+                    fitRef[0] = fitKey
                     try {
                         if (all.size > 1) {
-                            mv.zoomToBoundingBox(BoundingBox.fromGeoPoints(all), false, 100)
+                            // Encuadre con contexto: al entrar nunca más cerca de ~600 m de ancho,
+                            // así se ven unas 6 manzanas alrededor del recorrido.
+                            val bb = BoundingBox.fromGeoPoints(all)
+                            val cLat = (bb.latNorth + bb.latSouth) / 2.0
+                            val cLng = (bb.lonEast + bb.lonWest) / 2.0
+                            val cosLat = kotlin.math.cos(Math.toRadians(cLat)).coerceAtLeast(0.2)
+                            val halfLat = maxOf((bb.latNorth - bb.latSouth) / 2.0, 0.0054 / 2.0)
+                            val halfLng = maxOf((bb.lonEast - bb.lonWest) / 2.0, 0.0054 / 2.0 / cosLat)
+                            mv.zoomToBoundingBox(
+                                BoundingBox(cLat + halfLat, cLng + halfLng, cLat - halfLat, cLng - halfLng),
+                                false,
+                                60
+                            )
                         } else {
                             mv.controller.setZoom(16.0)
                             mv.controller.setCenter(all[0])
@@ -493,11 +557,13 @@ private object TrackModes {
         return out
     }
 
+    // Umbrales ajustados con los recorridos guardados: trotar 6,5-8,9 km/h,
+    // bici 10-13,5 km/h y auto/bus 18-90 km/h. Deja aire entre los tres grupos.
     private fun classify(kmh: Double): Mode = when {
         kmh < 1.8 -> Mode.STOP
         kmh < 6.0 -> Mode.WALK
-        kmh < 10.0 -> Mode.RUN
-        kmh < 24.0 -> Mode.BIKE
+        kmh < 9.5 -> Mode.RUN
+        kmh < 16.0 -> Mode.BIKE
         kmh < 160.0 -> Mode.CAR
         else -> Mode.PLANE
     }
@@ -578,7 +644,7 @@ private object TrackModes {
 }
 
 // Lunes celeste, martes rojo, miércoles amarillo, jueves azul,
-// viernes rosa, sábado gris, domingo naranja
+// viernes rosa, sábado verde, domingo naranja
 private enum class ViewMode(val label: String) {
     DAY("Día"),
     WEEK("Semana"),
@@ -591,6 +657,77 @@ private fun dayColor(dayKey: Int): Int = when (TrackDates.weekdayOf(dayKey)) {
     DayOfWeek.WEDNESDAY -> 0xFFFDD835.toInt()
     DayOfWeek.THURSDAY -> 0xFF1E88E5.toInt()
     DayOfWeek.FRIDAY -> 0xFFF06292.toInt()
-    DayOfWeek.SATURDAY -> 0xFF9E9E9E.toInt()
+    DayOfWeek.SATURDAY -> 0xFF43A047.toInt()
     DayOfWeek.SUNDAY -> 0xFFFB8C00.toInt()
+}
+
+// Punto del recorrido más cercano a una fracción del día (0 = inicio, 1 = fin).
+private fun pointAt(points: List<TrackPoint>, frac: Float): TrackPoint? {
+    if (points.isEmpty()) return null
+    val a = points.first().atMs
+    val b = points.last().atMs
+    if (b <= a) return points.last()
+    val t = a + ((b - a) * frac.coerceIn(0f, 1f)).toLong()
+    var lo = 0
+    var hi = points.size - 1
+    while (lo < hi) {
+        val mid = (lo + hi) / 2
+        if (points[mid].atMs < t) lo = mid + 1 else hi = mid
+    }
+    if (lo > 0 && t - points[lo - 1].atMs < points[lo].atMs - t) return points[lo - 1]
+    return points[lo]
+}
+
+// Tramos con movimiento del día (caminar, trotar, bici, auto, avión), los mismos
+// que dibuja el mapa. Las paradas largas quedan fuera del slider; si no hay
+// ningún tramo con movimiento, se usa el día completo como antes.
+private fun excursionTracks(points: List<TrackPoint>): List<List<TrackPoint>> {
+    if (points.size < 2) return emptyList()
+    val runs = TrackModes.runs(points).filter {
+        it.points.size >= 2 && it.points.last().atMs > it.points.first().atMs
+    }
+    if (runs.isEmpty()) return listOf(points)
+    return runs.map { it.points }
+}
+
+// Recorre los tramos con movimiento repartiendo el slider por su duración real:
+// cada tramo ocupa espacio según sus minutos en movimiento, no según las paradas.
+private fun pointAtTracks(tracks: List<List<TrackPoint>>, frac: Float): TrackPoint? {
+    if (tracks.isEmpty()) return null
+    var total = 0L
+    for (t in tracks) total += (t.last().atMs - t.first().atMs).coerceAtLeast(0L)
+    if (total <= 0L) return tracks.last().last()
+    var target = (total * frac.coerceIn(0f, 1f)).toLong()
+    for (i in tracks.indices) {
+        val t = tracks[i]
+        val d = (t.last().atMs - t.first().atMs).coerceAtLeast(0L)
+        if (target <= d || i == tracks.lastIndex) {
+            return pointAt(t, if (d <= 0L) 1f else (target.toFloat() / d).coerceIn(0f, 1f))
+        }
+        target -= d
+    }
+    return tracks.last().last()
+}
+
+private fun hhmm(ms: Long): String {
+    val t = Instant.ofEpochMilli(ms).atZone(ZoneId.systemDefault()).toLocalTime()
+    return String.format(Locale.US, "%02d:%02d", t.hour, t.minute)
+}
+
+// Pin gris con el punto rojo en la punta: el rojo marca la posición exacta,
+// no el centro del globo del ícono. Instancia propia para no teñir otros pines.
+private fun mePin(mv: org.osmdroid.views.MapView): android.graphics.drawable.Drawable? {
+    val ctx = mv.context
+    val density = ctx.resources.displayMetrics.density
+    val pin = ContextCompat.getDrawable(ctx, org.osmdroid.library.R.drawable.marker_default)?.mutate() ?: return null
+    pin.setTint(0xFF9E9E9E.toInt())
+    val dot = (10 * density).toInt()
+    val dotDrawable = GradientDrawable().apply {
+        shape = GradientDrawable.OVAL
+        setColor(0xFFE53935.toInt())
+        setStroke((2 * density).toInt(), 0xFFFFFFFF.toInt())
+    }
+    val layer = LayerDrawable(arrayOf(pin, dotDrawable))
+    layer.setLayerInset(1, (pin.intrinsicWidth - dot) / 2, pin.intrinsicHeight - dot, (pin.intrinsicWidth - dot) / 2, 0)
+    return layer
 }
